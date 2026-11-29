@@ -27,11 +27,9 @@ jobs:
           test "$(gh release view startos-0.1.1-0 -R bobodread876/fedimintcard-till-startos --json isDraft --jq .isDraft)" = false
           gh api repos/lnflash/flash-pos/releases/461983737 --jq .draft | grep -x true
           gh api -H 'Accept: application/octet-stream' repos/lnflash/flash-pos/releases/assets/806676395 > release.aab
-          gh api -H 'Accept: application/octet-stream' repos/lnflash/flash-pos/releases/assets/806981736 > disclosure.csv
           echo '7f43d7633f2fcb276ec044ab96148fdc4a636d4f94c09b0000141177a13496ff  release.aab' | sha256sum -c -
-          echo '740bef4808fda02f97eb90f479aa47f15415f9ccd19966ec96d09a87581d6b8a  disclosure.csv' | sha256sum -c -
           jarsigner -verify release.aab
-      - name: Correct Data safety and submit the production release
+      - name: Submit and verify the production release
         env:
           GOOGLE_PLAY_JSON_KEY: ${{ secrets.GOOGLE_PLAY_JSON_KEY }}
         run: bundle exec ruby scripts/publish-270.rb

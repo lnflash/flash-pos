@@ -1,7 +1,6 @@
 require 'google/apis/androidpublisher_v3'
 require 'googleauth'
 require 'json'
-require 'net/http'
 require 'stringio'
 
 publisher = Google::Apis::AndroidpublisherV3
@@ -18,6 +17,12 @@ def edit_scoped(service, package)
   edit = service.insert_edit(package)
   begin
     yield(edit.id)
+  rescue Google::Apis::ClientError => error
+    detail = JSON.parse(error.body.to_s) rescue {}
+    message = detail.dig('error', 'message').to_s
+    reasons = Array(detail.dig('error', 'errors')).filter_map { |entry| entry['reason'] }.uniq
+    warn "Google Play validation (HTTP #{error.status_code}): #{message[0, 1600]} #{reasons.join(', ')}" unless message.empty? && reasons.empty?
+    raise
   ensure
     begin
       service.delete_edit(package, edit.id)
@@ -36,14 +41,6 @@ edit_scoped(service, package) do |id|
   next if released?(releases)
   abort 'Production changed since the preflight' unless releases.size == 1 &&
     releases.first.status == 'completed' && releases.first.version_codes.map(&:to_s) == ['38']
-  url = URI("https://androidpublisher.googleapis.com/androidpublisher/v3/applications/#{package}/dataSafety")
-  req = Net::HTTP::Post.new(url)
-  req['Authorization'] = "Bearer #{service.authorization.fetch_access_token!.fetch('access_token')}"
-  req.content_type = 'application/json'
-  req.body = JSON.generate(safetyLabels: File.read(File.join(dir, 'disclosure.csv'), encoding: 'UTF-8'))
-  answer = Net::HTTP.start(url.host, url.port, use_ssl: true) { |client| client.request(req) }
-  abort "Play rejected Data safety (#{answer.code}): #{JSON.parse(answer.body).dig('error','message')}" unless answer.is_a?(Net::HTTPSuccess)
-  puts 'Play accepted the corrected Data safety declaration.'
   bundle = Array(service.list_edit_bundles(package, id).bundles).find { |b| b.version_code.to_s == '40' }
   bundle ||= service.upload_edit_bundle(package, id, upload_source: File.join(dir, 'release.aab'),
                                         content_type: 'application/octet-stream')
