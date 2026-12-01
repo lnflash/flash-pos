@@ -1,0 +1,61 @@
+name: Sign Flash POS 2.7.1 Android candidate
+on: workflow_dispatch
+permissions:
+  contents: write
+concurrency: flash-pos-271-sign-only
+
+jobs:
+  sign:
+    if: github.repository == 'lnflash/flash-pos' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_REPO: lnflash/flash-pos
+      DRAFT_TAG: private-signing-2.7.1-41
+    steps:
+      - name: Fetch the exact approved bundle from the unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          # Find only the unpublished binary staging release with this exact tag.
+          release="$(gh api "repos/$GH_REPO/releases?per_page=100" | jq -ce --arg tag "$DRAFT_TAG" 'map(select(.draft == true and .tag_name == $tag)) | select(length == 1) | .[0]')"
+          DRAFT_ID="$(jq -er '.id' <<<"$release")"
+          INPUT_ID="$(jq -er '.assets | map(select(.name == "FlashPOS-2.7.1-41-unsigned.aab" and .state == "uploaded")) | select(length == 1) | .[0].id' <<<"$release")"
+          echo "DRAFT_ID=$DRAFT_ID" >> "$GITHUB_ENV"
+          gh api "repos/$GH_REPO/releases/$DRAFT_ID" | jq -e \
+            --arg tag "$DRAFT_TAG" --argjson input "$INPUT_ID" \
+            '.draft == true and .tag_name == $tag and any(.assets[]; .id == $input)' >/dev/null
+          gh api -H 'Accept: application/octet-stream' "repos/$GH_REPO/releases/assets/$INPUT_ID" > unsigned.aab
+          echo 'ca83bed8eff4a597520471e3b871243938d866b96f01bb154ceaa600dce339ea  unsigned.aab' | sha256sum --check
+      - name: Sign with the registered upload certificate
+        env:
+          STORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          trap 'rm -f upload.keystore' EXIT
+          printf '%s' "$STORE_B64" | base64 -d > upload.keystore
+          keytool -exportcert -keystore upload.keystore -alias "$KEY_ALIAS" -storepass:env STORE_PASS > upload.der
+          echo '10835541597ac8c3c808c6f8b6abbe5ef9452bcc3f4f4d7a9b32bf9bf74fb8fa  upload.der' | sha256sum --check
+          jarsigner -keystore upload.keystore -storepass:env STORE_PASS -keypass:env KEY_PASS \
+            -signedjar FlashPOS-2.7.1-41.aab unsigned.aab "$KEY_ALIAS"
+          jarsigner -verify FlashPOS-2.7.1-41.aab
+      - name: Return the bundle to the same unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/releases/$DRAFT_ID" | jq -e --arg tag "$DRAFT_TAG" '.draft == true and .tag_name == $tag' >/dev/null
+          curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header "Content-Type: application/octet-stream" \
+            --data-binary @FlashPOS-2.7.1-41.aab \
+            "https://uploads.github.com/repos/$GH_REPO/releases/$DRAFT_ID/assets?name=FlashPOS-2.7.1-41.aab" |
+            jq -e '.state == "uploaded" and .name == "FlashPOS-2.7.1-41.aab"' >/dev/null
