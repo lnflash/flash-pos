@@ -15,6 +15,10 @@ on:
           - beta
           - release
 
+# The org default token is read-only; this workflow pushes commits and tags.
+permissions:
+  contents: write
+
 jobs:
   deploy:
     runs-on: macos-15

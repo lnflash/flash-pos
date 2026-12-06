@@ -16,6 +16,10 @@ on:
           - release
           - promote_to_beta
 
+# The org default token is read-only; this workflow pushes commits and tags.
+permissions:
+  contents: write
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
