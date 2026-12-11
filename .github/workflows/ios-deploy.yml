@@ -74,12 +74,6 @@ jobs:
         with:
           xcode-version: 'latest-stable'
 
-      - name: Import certificates and provisioning profiles
-        env:
-          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
-          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
-        run: bundle exec fastlane ios setup_signing
-
       - name: Deploy to TestFlight (Beta)
         if: github.event.inputs.lane == 'beta' || contains(github.ref, 'beta')
         env:
