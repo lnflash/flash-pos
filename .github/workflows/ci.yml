@@ -29,6 +29,11 @@ jobs:
       - name: Typecheck
         run: yarn typecheck
 
+      # Validates the hand-written gql operations against the backend's
+      # public schema at the release in src/graphql/backend-schema.version.
+      - name: Check GraphQL operations against the backend schema
+        run: yarn graphql-check
+
       - name: Provision .env for tests
         run: cp .env.example .env
 
