@@ -17,8 +17,13 @@ const useRealtimePrice = () => {
   const {currency} = useAppSelector(state => state.amount);
   const {formatCurrency} = useDisplayCurrency();
 
+  // SAT is the native unit: conversions are the identity and no price feed
+  // is needed. Asking the API for a 'SAT' price would only error.
+  const isSat = currency.id === SAT_CURRENCY.id;
+
   const {loading: initLoading} = useQuery(RealtimePrice, {
     variables: {currency: currency.id},
+    skip: isSat,
     onCompleted(initData) {
       if (initData?.realtimePrice?.btcSatPrice) {
         const {base, offset} = initData.realtimePrice.btcSatPrice;
@@ -26,10 +31,6 @@ const useRealtimePrice = () => {
       }
     },
   });
-
-  // SAT is the native unit: conversions are the identity and no price feed
-  // is needed. Subscribing with a 'SAT' currency would only error.
-  const isSat = currency.id === SAT_CURRENCY.id;
 
   const {loading} = useSubscription(RealtimePriceSubscription, {
     variables: {currency: currency.id},
