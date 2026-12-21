@@ -35,7 +35,7 @@ export function Counterfoil({receipt, children}: {receipt: CounterfoilReceipt; c
   return <View style={styles.wrap}><ReceiptPaper paid={receipt.paid}>
     {!!receipt.merchant && <Text style={styles.merchant}>{receipt.merchant}</Text>}
     <Text style={styles.status}>{receipt.status}</Text>
-    <Text accessibilityRole="header" style={styles.total}>{receipt.amount}</Text>
+    <Text testID="receipt-total" accessibilityRole="header" style={styles.total}>{receipt.amount}</Text>
     {receiptLines(receipt).map(([label,value]) => <ReceiptLine key={label} label={label} value={value} />)}
     {children}
   </ReceiptPaper><Pressable accessibilityRole="button" disabled={printing} onPress={print} style={styles.print}>
