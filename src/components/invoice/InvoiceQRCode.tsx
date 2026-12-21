@@ -15,13 +15,14 @@ type Props = {
 };
 
 const InvoiceQRCode: React.FC<Props> = ({errMessage}) => {
-  const {width} = useWindowDimensions();
+  const {width, height} = useWindowDimensions();
+  const size = Math.max(140, Math.min(320, width - 88, height * 0.4));
   const {paymentRequest} = useAppSelector(state => state.invoice);
 
   return (
     <QrCodeWrapper>
       {errMessage ? (
-        <ErrContainer width={width}>
+        <ErrContainer width={size}>
           <Icon
             name={'triangle-exclamation'}
             size={80}
@@ -31,17 +32,17 @@ const InvoiceQRCode: React.FC<Props> = ({errMessage}) => {
           <ErrText>{errMessage}</ErrText>
         </ErrContainer>
       ) : !paymentRequest ? (
-        <ErrContainer width={width}>
+        <ErrContainer width={size}>
           <Icon name={'clock'} size={80} solid color={'#666666'} />
-          <ErrText>Generating payment request...</ErrText>
+          <ErrText>Preparing QR…</ErrText>
         </ErrContainer>
       ) : (
         <QRCode
-          size={width - 80}
+          size={size}
           value={paymentRequest}
           logoBackgroundColor="white"
           logo={Logo}
-          logoSize={60}
+          logoSize={Math.floor(size * 0.15)}
           logoBorderRadius={10}
         />
       )}
@@ -53,14 +54,15 @@ export default InvoiceQRCode;
 
 const QrCodeWrapper = styled.View`
   margin-top: 10px;
-  background-color: #f0f0f0;
+  align-self: center;
+  background-color: #fff;
   padding: 20px;
   border-radius: 10px;
 `;
 
 const ErrContainer = styled.View<{width: number}>`
   width: 100%;
-  height: ${({width}) => width - 80}px;
+  height: ${({width}) => width}px;
   align-items: center;
   justify-content: center;
 `;

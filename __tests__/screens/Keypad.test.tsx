@@ -4,6 +4,13 @@ import {fireEvent, render, waitFor} from '@testing-library/react-native';
 
 import Keypad from '../../src/screens/Keypad';
 
+const mockChainSupport = jest.fn().mockResolvedValue(false);
+const mockBeginChain = jest.fn();
+jest.mock('../../src/services/onChainCheckout', () => ({
+  onChainSupported: (wallet: string) => mockChainSupport(wallet),
+  beginOnChainSale: (...args: unknown[]) => mockBeginChain(...args),
+}));
+
 const mockReadOnce = jest.fn();
 const mockReader = {reading: false};
 const mockNavigate = jest.fn();
@@ -18,7 +25,7 @@ jest.mock('@apollo/client', () => ({
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({navigate: mockNavigate}),
-  useFocusEffect: (callback: () => void) => callback(),
+  useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
 }));
 
 jest.mock('../../src/utils/toast', () => ({
@@ -158,16 +165,17 @@ describe('Keypad card balance control', () => {
     expect(mockReadOnce).not.toHaveBeenCalled();
   });
 
-  it('on Android, renders no extra control — the reader is armed while focused', () => {
+  it('keeps Card balance available on Android alongside the passive reader', () => {
     setPlatform('android');
     const {queryByText, getByText} = render(<Keypad />);
 
-    expect(queryByText('Card balance')).toBeNull();
-    expect(getByText('Next')).toBeTruthy();
+    fireEvent.press(getByText('Card balance'));
+    expect(mockReadOnce).toHaveBeenCalledTimes(1);
+    expect(queryByText('Lightning QR')).toBeNull();
   });
 });
 
-describe('Keypad Next: offline goes to the card charge (ENG-703)', () => {
+describe('Keypad payment method selection', () => {
   const CARD_ONLY = "Can't reach Flash: card payments only";
   const PRICE_LOADING =
     'Bitcoin price is still loading. Please try again in a moment.';
@@ -194,9 +202,33 @@ describe('Keypad Next: offline goes to the card charge (ENG-703)', () => {
       (amount * usdPerLocalUnit) / mockPrice.usdPerSat;
   };
 
+  it('explains the on-chain minimum and leaves the other methods available', async () => {
+    enterSats('4999');
+    mockChainSupport.mockResolvedValueOnce(true);
+    const screen = render(<Keypad />);
+    const reason = await screen.findByLabelText('Bitcoin on-chain');
+    expect(reason.props.accessibilityHint).toContain('5,000 sats');
+    fireEvent.press(reason);
+    expect(mockBeginChain).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Lightning QR')).toBeTruthy();
+  });
+
+  it('shows on-chain only when Flash supports it and saves a sale before navigation', async () => {
+    enterFiat('2.50');
+    mockChainSupport.mockResolvedValueOnce(true);
+    mockBeginChain.mockResolvedValueOnce({ref: 'sale-reference'});
+    const screen = render(<Keypad />);
+    const chain = await screen.findByLabelText('Bitcoin on-chain');
+    await waitFor(() => expect(chain.props.accessibilityHint).toBe('Choose this payment method'));
+    fireEvent.press(chain);
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('OnChainCheckout', {wallet: 'wallet', ref: 'sale-reference'}));
+    expect(mockBeginChain).toHaveBeenCalledWith('wallet', 5000, '');
+    expect(mockCreateInvoice).not.toHaveBeenCalled();
+  });
+
   const pressNext = () => {
     const screen = render(<Keypad />);
-    fireEvent.press(screen.getByText('Next'));
+    fireEvent.press(screen.getByLabelText('Lightning QR'));
     return screen;
   };
 
@@ -210,53 +242,40 @@ describe('Keypad Next: offline goes to the card charge (ENG-703)', () => {
   });
   afterEach(() => consoleError.mockRestore());
 
-  it('SAT above a cent, invoice request cannot reach the API: charges the card', async () => {
-    enterSats('65');
-    mockPrice.usdPerSat = 1e-3; // 65 sats = 6.5 cents
-    mockCreateInvoice.mockRejectedValue(OFFLINE);
-
-    pressNext();
-
-    await waitFor(() =>
-      expect(mockNavigate).toHaveBeenCalledWith('CashuCardCharge'),
-    );
-    expect(mockToastShow).toHaveBeenCalledWith({
-      message: CARD_ONLY,
-      type: 'info',
-    });
-    expect(toastMessages()).toEqual([CARD_ONLY]);
-    expect(mockDispatch).toHaveBeenCalledWith({
-      type: 'amount/setSatAmount',
-      payload: '65',
-    });
-  });
-
-  it('USD with a cached price, invoice request cannot reach the API: charges the card for the converted sats', async () => {
-    enterFiat('0.65'); // $0.65 at $0.0005/sat = 1,300 sats
-    mockCreateInvoice.mockRejectedValue(OFFLINE);
-
-    pressNext();
-
-    await waitFor(() =>
-      expect(mockNavigate).toHaveBeenCalledWith('CashuCardCharge'),
-    );
-    expect(mockDispatch).toHaveBeenCalledWith({
-      type: 'amount/setSatAmount',
-      payload: '1300',
-    });
-    expect(toastMessages()).toEqual([CARD_ONLY]);
-  });
-
-  it('a server error (5xx) also charges the card', async () => {
+  it.each([OFFLINE, {networkError: {statusCode: 503}}])('reopens payment methods on an unreachable API', async error => {
     enterFiat('0.65');
-    mockCreateInvoice.mockRejectedValue({networkError: {statusCode: 503}});
+    mockCreateInvoice.mockRejectedValue(error);
+    const screen = pressNext();
+    await waitFor(() => expect(mockToastShow).toHaveBeenCalledWith({message:CARD_ONLY}));
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(screen.queryByText('Legacy Cashu Card')).toBeNull();
+    fireEvent.press(screen.getByLabelText('Cashu Card'));
+    expect(mockNavigate).toHaveBeenCalledWith('CashuCardCharge');
+    expect(mockDispatch).toHaveBeenCalledWith({type: 'amount/setSatAmount', payload: '1300'});
+  });
 
-    pressNext();
+  it('keeps the cashier on one payment method while a Lightning request is pending', async () => {
+    enterFiat('0.65');
+    let finish!: () => void;
+    mockCreateInvoice.mockImplementation(() => new Promise(resolve => {
+      finish = () => resolve({data: {lnUsdInvoiceCreateOnBehalfOfRecipient: {
+        invoice: {paymentRequest: 'lnbc1private'}, errors: [],
+      }}});
+    }));
+    const screen = pressNext();
+    fireEvent.press(screen.getByLabelText('Cashu Card'));
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(mockCreateInvoice).toHaveBeenCalledTimes(1);
+    finish();
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('Invoice'));
+  });
 
-    await waitFor(() =>
-      expect(mockNavigate).toHaveBeenCalledWith('CashuCardCharge'),
-    );
-    expect(toastMessages()).toEqual([CARD_ONLY]);
+  it('passes a converted price to a card sale without issuing a Lightning invoice', () => {
+    enterFiat('0.65');
+    const screen = render(<Keypad />);
+    fireEvent.press(screen.getByLabelText('Cashu Card'));
+    expect(mockNavigate).toHaveBeenCalledWith('CashuCardCharge');
+    expect(mockCreateInvoice).not.toHaveBeenCalled();
   });
 
   it('a 4xx is a real answer: keeps the invoice error and never offers the card', async () => {
@@ -333,34 +352,40 @@ describe('Keypad Next: offline goes to the card charge (ENG-703)', () => {
     expect(mockToastShow).not.toHaveBeenCalled();
   });
 
-  it('SAT with no price at all (refetch cannot reach the API): charges the card and says why', async () => {
-    enterSats('65');
+  it('keeps cards available while the SAT price is unknown', async () => {
+    enterSats('7');
     mockPrice.usdPerSat = 0;
     mockPrice.refetchedUsdPerSat = 0;
-
-    pressNext();
-
-    await waitFor(() =>
-      expect(mockNavigate).toHaveBeenCalledWith('CashuCardCharge'),
-    );
-    expect(mockToastShow).toHaveBeenCalledWith({
-      message: CARD_ONLY,
-      type: 'info',
-    });
+    const screen = pressNext();
+    expect(screen.getByLabelText('Lightning QR').props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByLabelText('Lightning QR').props.accessibilityHint).toBe(PRICE_LOADING);
+    fireEvent.press(screen.getByLabelText('Cashu Card'));
+    expect(mockNavigate).toHaveBeenCalledWith('CashuCardCharge');
     expect(mockCreateInvoice).not.toHaveBeenCalled();
   });
 
-  it('SAT below a cent with a price: charges the card without a toast', async () => {
-    enterSats('7');
-    mockPrice.usdPerSat = 1e-3; // 7 sats = 0.7 cents
-
-    pressNext();
-
-    await waitFor(() =>
-      expect(mockNavigate).toHaveBeenCalledWith('CashuCardCharge'),
-    );
+  it.each(['SAT', 'JMD', 'USD'])('disables sub-cent Lightning before touching it in %s', currency => {
+    if (currency === 'SAT') enterSats('1');
+    else enterFiat('0.009', {id: currency, symbol: '$', fractionDigits: 2});
+    const screen = render(<Keypad />);
+    const bolt = screen.getByLabelText('Lightning QR');
+    expect(bolt.props.accessibilityState.disabled).toBe(true);
+    expect(bolt.props.accessibilityHint).toContain('US$0.01');
+    fireEvent.press(bolt);
     expect(mockToastShow).not.toHaveBeenCalled();
     expect(mockCreateInvoice).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Cashu Card').props.accessibilityState.disabled).toBe(false);
+  });
+
+  it('enables Lightning at exactly one cent', async () => {
+    enterSats('20');
+    mockPrice.usdPerSat = 0.0005;
+    const screen = render(<Keypad />);
+    expect(screen.getByLabelText('Lightning QR').props.accessibilityState.disabled).toBe(false);
+    fireEvent.press(screen.getByLabelText('Lightning QR'));
+    await waitFor(() => expect(mockCreateInvoice).toHaveBeenCalledWith(expect.objectContaining({
+      variables: {input: expect.objectContaining({amount: 1})},
+    })));
   });
 
   it('USD with no BTC price: the price-loading message, no card, no invoice', async () => {
@@ -381,10 +406,9 @@ describe('Keypad Next: offline goes to the card charge (ENG-703)', () => {
     enterFiat('100', {id: 'JMD', symbol: 'J$', fractionDigits: 2});
     mockPrice.currencyToSats = () => NaN;
 
-    pressNext();
-
-    await waitFor(() => expect(mockToastShow).toHaveBeenCalled());
-    expect(toastMessages()).toEqual([PRICE_LOADING]);
+    const screen = pressNext();
+    expect(screen.getByLabelText('Lightning QR').props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByLabelText('Lightning QR').props.accessibilityHint).toBe(PRICE_LOADING);
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(mockCreateInvoice).not.toHaveBeenCalled();
     expect(mockDispatch).not.toHaveBeenCalledWith(

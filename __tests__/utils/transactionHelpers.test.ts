@@ -171,7 +171,7 @@ describe('createRefundTransaction', () => {
 
 describe('formatTransactionAmount', () => {
   it('renders a sats-primary sale as stored', () => {
-    expect(formatTransactionAmount(makeSale('s1', 1000))).toBe('1000 points');
+    expect(formatTransactionAmount(makeSale('s1', 1000))).toBe('1000 sats');
   });
 
   it('renders a fiat-primary sale as stored', () => {
@@ -188,11 +188,11 @@ describe('formatTransactionAmount', () => {
   });
 
   it('renders a sats-primary refund negative', () => {
-    expect(formatTransactionAmount(makeRefund('r1', -400))).toBe('-400 points');
+    expect(formatTransactionAmount(makeRefund('r1', -400))).toBe('-400 sats');
   });
 
   it('renders a sats-primary refund negative even when stored positive (issue #64)', () => {
-    expect(formatTransactionAmount(makeRefund('r1', 400))).toBe('-400 points');
+    expect(formatTransactionAmount(makeRefund('r1', 400))).toBe('-400 sats');
   });
 
   it('renders a fiat-primary refund with a minus sign', () => {

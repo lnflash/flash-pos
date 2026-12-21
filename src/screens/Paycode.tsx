@@ -1,23 +1,25 @@
-import React, {useRef} from 'react';
+import React, {useState} from 'react';
 import {bech32} from 'bech32';
-import {Dimensions} from 'react-native';
+import {ScrollView, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
-import styled from 'styled-components/native';
 import {usePrint} from '../hooks';
 import {PrimaryButton} from '../components';
+import {Storefront} from '../components/canopy/Storefront';
+import {canopy} from '../components/canopy/Canopy';
 import {useAppSelector} from '../store/hooks';
 import Logo from '../assets/icons/logo.png';
 import {FLASH_LN_ADDRESS_URL, FLASH_LN_ADDRESS} from '@env';
 
 global.Buffer = require('buffer').Buffer;
 
-const {width} = Dimensions.get('screen');
+type QRNode = {toDataURL(callback: (image: string) => void): void};
 
 const Paycode = () => {
   const {printPaycode} = usePrint();
   const {username} = useAppSelector(state => state.user);
-  const qrCodeRef = useRef<string>();
-
+  const {width} = useWindowDimensions();
+  const qrSize = Math.min(288, Math.max(108, width - 120));
+  const [qrNode, setQRNode] = useState<QRNode | null>(null);
   const lnurl = bech32.encode(
     'lnurl',
     bech32.toWords(
@@ -28,90 +30,58 @@ const Paycode = () => {
     ),
     1500,
   );
-
   const qrCode = `${FLASH_LN_ADDRESS_URL}/${username}?lightning=${lnurl}`;
 
-  const handleQRRef = (c: any) => {
-    if (c?.toDataURL) {
-      setTimeout(() => {
-        c.toDataURL((base64Image: string) => {
-          qrCodeRef.current = base64Image;
-        });
-      }, 100);
-    }
-  };
-
   return (
-    <Wrapper>
-      <Title>{`Pay ${username}@${FLASH_LN_ADDRESS}`}</Title>
-      <Subtitle>
-        {`Display this static QR code online or in person to allow anybody to pay ${username.toLowerCase()}.`}
-      </Subtitle>
-      <QrCodeWrapper>
-        <QRCode
-          size={width - 80}
-          value={qrCode}
-          logoBackgroundColor="white"
-          logo={Logo}
-          logoSize={60}
-          logoBorderRadius={10}
-          getRef={handleQRRef}
-        />
-      </QrCodeWrapper>
-      <Description>
-        Having trouble scanning this QR code with your wallet? Some wallets do
-        not support printed QR codes like this one. Scan with the camera app on
-        your phone to be taken to a webpage where you can create a fresh invoice
-        for paying from any Lightning wallet.
-      </Description>
-      <Description testID="paycode-history-note">
-        Payments to this QR code are credited to your Flash account and appear
-        in the Flash app. They are not listed in this app's Transaction History.
-      </Description>
-      <PrimaryButton
-        icon="print"
-        btnText="Print QR code"
-        onPress={() => printPaycode(qrCodeRef.current)}
-      />
-    </Wrapper>
+    <ScrollView style={styles.page} contentContainerStyle={styles.scroll}>
+      <View style={styles.column}>
+        <View style={styles.sign}>
+          <Storefront />
+          <View style={styles.codePaper}>
+            <View style={styles.quietZone}>
+              <QRCode
+                key={qrCode}
+                size={qrSize}
+                value={qrCode}
+                quietZone={16}
+                backgroundColor="white"
+                color="#101c15"
+                logoBackgroundColor="white"
+                logo={Logo}
+                logoSize={Math.round(qrSize * 0.16)}
+                logoBorderRadius={6}
+                getRef={setQRNode}
+              />
+            </View>
+          </View>
+          <View style={styles.stub}>
+            <Text style={styles.kicker}>Scan to pay with Lightning</Text>
+            <Text accessibilityRole="header" style={styles.title}>{`Pay ${username}@${FLASH_LN_ADDRESS}`}</Text>
+          </View>
+        </View>
+        <PrimaryButton icon="print" btnText="Print pay code" disabled={!qrNode}
+          onPress={() => qrNode?.toDataURL(image => {if (image) {void printPaycode(image);}})} />
+        <Text style={styles.help}>
+          Having trouble scanning this QR code with your wallet? Use your phone’s camera to open it and create a fresh Lightning invoice.
+        </Text>
+        <Text testID="paycode-history-note" style={styles.help}>
+          Payments to this QR code are credited to your Flash account and appear in the Flash app. They are not listed in this app's Transaction History.
+        </Text>
+      </View>
+    </ScrollView>
   );
 };
-
-const Wrapper = styled.View`
-  flex: 1;
-  background-color: #fff;
-  padding-top: 20px;
-  padding-horizontal: 20px;
-`;
-
-const QrCodeWrapper = styled.View`
-  border-radius: 10px;
-  background-color: #f0f0f0;
-  padding: 20px;
-  margin-vertical: 10px;
-`;
-
-const Title = styled.Text`
-  font-size: 24px;
-  font-family: 'Outfit-Bold';
-  text-align: center;
-  color: #000;
-  margin-bottom: 10px;
-`;
-
-const Subtitle = styled.Text`
-  font-size: 15px;
-  font-family: 'Outfit-Medium';
-  text-align: center;
-  color: #939998;
-`;
-
-const Description = styled.Text`
-  font-size: 11px;
-  font-family: 'Outfit-Regular';
-  text-align: center;
-  color: #939998;
-  margin-bottom: 20px;
-`;
+const styles = StyleSheet.create({
+  page: {flex: 1, backgroundColor: canopy.page},
+  scroll: {alignItems: 'center', padding: 18, paddingBottom: 32},
+  column: {width: '100%', maxWidth: 460, gap: 16},
+  sign: {borderWidth: 1, borderColor: canopy.line, borderRadius: 22, borderBottomLeftRadius: 7, overflow: 'hidden', backgroundColor: canopy.paper},
+  kicker: {fontFamily: 'Outfit-SemiBold', fontSize: 12, textTransform: 'uppercase', letterSpacing: 1.2, color: canopy.muted},
+  title: {fontFamily: 'Outfit-SemiBold', fontSize: 21, lineHeight: 27, color: canopy.ink},
+  codePaper: {alignItems: 'center', paddingVertical: 16, backgroundColor: '#fff'},
+  quietZone: {backgroundColor: '#fff', padding: 4},
+  stub: {paddingVertical: 14, paddingHorizontal: 18, borderTopWidth: 1, borderColor: canopy.line},
+  help: {fontFamily: 'Outfit-Regular', fontSize: 14, lineHeight: 20, color: canopy.muted},
+});
 
 export default Paycode;

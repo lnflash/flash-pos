@@ -28,6 +28,7 @@ interface TransactionData {
     isPrimaryAmountSats: boolean;
   };
   merchant: {
+    walletId?: string;
     username: string;
   };
   invoice: {

@@ -3,13 +3,16 @@ import styled from 'styled-components/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {useFocusEffect} from '@react-navigation/native';
 import {Dimensions, Platform} from 'react-native';
+import {MIN_CHAIN_SATS, ONCHAIN_MINIMUM_MESSAGE} from '../constants/invoice';
+import {beginOnChainSale, isSignetRegister, onChainSupported} from '../services/onChainCheckout';
+import {Storefront} from '../components/canopy/Storefront';
+import PaymentMethods from '../components/keypad/PaymentMethods';
 
 // components
 import {
   Amount,
   Note,
   NumPad,
-  PrimaryButton,
   SecondaryButton,
   TextButton,
 } from '../components';
@@ -31,7 +34,7 @@ import {NO_RETRY_CONTEXT} from '../graphql/retryPolicy';
 
 // store
 import {setInvoice} from '../store/slices/invoiceSlice';
-import {setIsPrimaryAmountSats, resetAmount, setSatAmount, setDisplayAmount} from '../store/slices/amountSlice';
+import {setIsPrimaryAmountSats, resetAmount, setSatAmount} from '../store/slices/amountSlice';
 import {
   selectRewardConfig,
   selectEventConfig,
@@ -39,7 +42,7 @@ import {
 
 // utils
 import {toastShow} from '../utils/toast';
-import {PRICE_LOADING_MESSAGE, validateInvoiceAmount} from '../utils/amounts';
+import {belowInvoiceMinimum, LIGHTNING_MINIMUM_MESSAGE, PRICE_LOADING_MESSAGE, validateInvoiceAmount} from '../utils/amounts';
 import {isApiUnreachable} from '../utils/apolloErrors';
 import {isRewardsEnabled} from '../utils/featureFlags';
 import {POS_INVOICE_EXPIRATION_MINUTES} from '../constants/invoice';
@@ -54,17 +57,6 @@ const rewardButtonStyle = {
   marginBottom: 0,
   paddingVertical: 15,
 };
-const nextButtonStyle = {
-  flex: 1,
-  marginLeft: 0,
-  paddingVertical: 15,
-};
-const nextButtonWithRewardsStyle = {
-  flex: 1,
-  marginLeft: 8,
-  paddingVertical: 15,
-};
-
 // ENG-703: the invoice API could not be reached (offline, or a server error),
 // so the sale goes to the Flashcard charge, which needs no API.
 const CARD_ONLY_MESSAGE = "Can't reach Flash: card payments only";
@@ -73,6 +65,18 @@ type Props = StackNavigationProp<RootStackType, 'Home'>;
 
 const Keypad = () => {
   const navigation = useNavigation<Props>();
+  const [working, setWorking] = React.useState(false);
+  const {walletId} = useAppSelector(state => state.user);
+  const [chainWallet, setChainWallet] = React.useState('');
+  const chainAvailable = !!walletId && chainWallet === walletId;
+  const methodChosen = React.useRef(false);
+  const invoicePending = React.useRef(false);
+  const focusVersion = React.useRef(0);
+  const openMethods = (message = '') => {
+    methodChosen.current = false;
+    if (message) toastShow({message});
+    setWorking(false);
+  };
   const [createInvoice] = useMutation(LnUsdInvoiceCreateOnBehalfOfRecipient);
 
   const {toggleLoading} = useActivityIndicator();
@@ -81,11 +85,22 @@ const Keypad = () => {
   // Tap a Flashcard (v1 or v2) here to see its balance. Android arms itself
   // while this screen is focused; iOS reads on demand from the control below
   // (a passive request would show the system sheet).
+  const enteredAmount = useAppSelector(state => state.amount.displayAmount);
+  const hasAmount = Number(enteredAmount) > 0;
+  useFocusEffect(useCallback(() => {
+    if (!walletId || !hasAmount) return;
+    let active = true;
+    const read = () => {void onChainSupported(walletId).then(supported => {
+      if (active) setChainWallet(supported ? walletId : '');
+    }).catch(() => {if (active) setChainWallet('');});};
+    read();
+    const timer = setInterval(read, 61_000);
+    return () => {active = false; clearInterval(timer);};
+  }, [walletId, hasAmount]));
   const {readOnce: readCardBalance, reading: readingCard} =
-    useKeypadCardReader();
+    useKeypadCardReader(!working, !hasAmount);
 
   const dispatch = useAppDispatch();
-  const {walletId} = useAppSelector(state => state.user);
   const {satAmount, memo, displayAmount, currency, isPrimaryAmountSats} =
     useAppSelector(state => state.amount);
   const rewardConfig = useAppSelector(selectRewardConfig);
@@ -105,7 +120,9 @@ const Keypad = () => {
   // Reset amount when returning to the keypad screen
   useFocusEffect(
     useCallback(() => {
+      methodChosen.current = false; setWorking(false);
       dispatch(resetAmount());
+      return () => { focusVersion.current++; };
     }, [dispatch]),
   );
 
@@ -147,6 +164,9 @@ const Keypad = () => {
   ]);
 
   const onCreateInvoice = async () => {
+    if (invoicePending.current) {return;}
+    invoicePending.current = true;
+    const version = focusVersion.current;
     try {
       // Validate amount before processing
       const numericAmount = Number(displayAmount || satAmount);
@@ -160,46 +180,24 @@ const Keypad = () => {
         return;
       }
 
-      // The fiat-price validation protects the BTCPay invoice (1-cent
-      // minimum). The Cashu card path is sat-native — no invoice, no price —
-      // so when the merchant is entering SATS, tiny amounts are legitimate
-      // and the gate would wrongly block them. The card flow is selected on
-      // the invoice screen; sat amounts pass straight through.
       let usdPerSat = satsToUsd(1);
       if (!(usdPerSat > 0)) {
         // Cold start or a missed poll: one on-demand fetch before bouncing
         // the merchant — the price takes a beat, not a retry cycle.
         usdPerSat = await refetchPrice();
+        if (version !== focusVersion.current) {return;}
       }
 
-      // Sub-cent SAT amounts cannot become a fiat-denominated Lightning
-      // invoice (BTCPay's 1-cent minimum) — but the Cashu card charge is
-      // sat-native and takes them directly. Everything else flows through
-      // the shared invoice creation below.
       const isSatEntry = currency.id === 'SAT';
-      const subCentSat =
-        isSatEntry && Number(satAmount) * usdPerSat * 100 < 1;
-
-      if (subCentSat) {
-        // With no price at all (the refetch above could not reach the API),
-        // every SAT amount lands here. The card still takes it; say why the
-        // invoice was skipped.
-        if (!(usdPerSat > 0)) {
-          toastShow({message: CARD_ONLY_MESSAGE, type: 'info'});
-        }
-        dispatch(setSatAmount(String(Number(satAmount))));
-        dispatch(setDisplayAmount(String(Number(displayAmount))));
-        navigation.navigate('CashuCardCharge');
+      if (isSatEntry && !(usdPerSat > 0)) {
+        openMethods(CARD_ONLY_MESSAGE);
         return;
       }
 
       // Fiat typing only updates displayAmount — derive the sats from the
       // display when the store's satAmount is stale/missing (the JMD/GBP
       // entry path).
-      const satAmountSafe =
-        Number(satAmount) > 0
-          ? Number(satAmount)
-          : currencyToSats(numericAmount).convertedCurrencyAmount;
+      const satAmountSafe = isSatEntry ? numericAmount : currencyToSats(numericAmount).convertedCurrencyAmount;
       // No local-currency price yet: the conversion is NaN. Say so, rather
       // than "Please enter a valid amount.", and never store NaN sats.
       if (
@@ -211,7 +209,9 @@ const Keypad = () => {
       }
       dispatch(setSatAmount(String(Math.round(satAmountSafe))));
 
-      const invoiceAmount = validateInvoiceAmount(usdPerSat, satAmountSafe);
+      const invoiceAmount = currency.id === 'USD' && usdPerSat > 0
+        ? validateInvoiceAmount(1, numericAmount)
+        : validateInvoiceAmount(usdPerSat, satAmountSafe);
 
       if (!invoiceAmount.valid) {
         toastShow({
@@ -260,6 +260,7 @@ const Keypad = () => {
         context: NO_RETRY_CONTEXT,
       });
 
+      if (version !== focusVersion.current) {return;}
       if (result.data?.lnUsdInvoiceCreateOnBehalfOfRecipient?.invoice) {
         dispatch(
           setInvoice(result.data.lnUsdInvoiceCreateOnBehalfOfRecipient.invoice),
@@ -277,13 +278,13 @@ const Keypad = () => {
         });
       }
     } catch (err: any) {
+      if (version !== focusVersion.current) {return;}
       console.error('Invoice creation error:', err);
 
       // The API is unreachable, so no invoice can be made. The card charge is
       // sat-native and offline-capable, and satAmount is already in the store.
       if (isApiUnreachable(err)) {
-        toastShow({message: CARD_ONLY_MESSAGE, type: 'info'});
-        navigation.navigate('CashuCardCharge');
+        openMethods(CARD_ONLY_MESSAGE);
         return;
       }
 
@@ -302,30 +303,70 @@ const Keypad = () => {
         type: 'error',
       });
     } finally {
+      invoicePending.current = false;
+      methodChosen.current = false; setWorking(false);
       toggleLoading(false);
     }
   };
 
+  function chooseMethod(pay: () => boolean | Promise<void>) {
+    if (methodChosen.current || invoicePending.current) {return;}
+    methodChosen.current = true;
+    setWorking(true);
+    if (pay() === false) {methodChosen.current = false; setWorking(false);}
+  }
+
+  function saleAmountInSats() {
+    const amount = Number(displayAmount);
+    const converted = currency.id === 'SAT' ? amount : currencyToSats(amount).convertedCurrencyAmount;
+    return Math.round(converted);
+  }
+
+  function salePayment(method: 'cashu' | 'chain') {
+    const sats = saleAmountInSats();
+    if (!Number.isSafeInteger(sats) || sats < 1) {
+      toastShow({message: Number.isFinite(sats) ? 'Enter an amount worth at least 1 sat.' : PRICE_LOADING_MESSAGE, type: 'error'});
+      return false;
+    }
+    if (method === 'chain' && sats < MIN_CHAIN_SATS) {
+      toastShow({message: ONCHAIN_MINIMUM_MESSAGE, type: 'error'});
+      return false;
+    }
+    dispatch(setSatAmount(String(sats)));
+    if (method === 'chain') {
+      const version = focusVersion.current;
+      invoicePending.current = true;
+      beginOnChainSale(walletId, sats, memo || '').then(sale => {
+        if (version === focusVersion.current) {navigation.navigate('OnChainCheckout', {wallet: walletId, ref: sale.ref});}
+      }).catch(() => {if (version === focusVersion.current) {toastShow({message: 'Could not save this sale on this device.', type: 'error'});}})
+        .finally(() => {invoicePending.current = false; methodChosen.current = false; setWorking(false);});
+    }
+    else {navigation.navigate('CashuCardCharge');}
+    return true;
+  }
+
+  const entered = Number(displayAmount);
+  const usdPerSat = satsToUsd(1);
+  const amountUsd = currency.id === 'USD' ? entered : usdPerSat > 0
+    ? usdPerSat * (currency.id === 'SAT' ? entered : currencyToSats(entered).convertedCurrencyAmount)
+    : NaN;
+
+  let lightningHint: string | undefined;
+  if (!Number.isFinite(amountUsd)) lightningHint = PRICE_LOADING_MESSAGE;
+  else if (belowInvoiceMinimum(amountUsd)) lightningHint = LIGHTNING_MINIMUM_MESSAGE;
+
   return (
     <Wrapper>
       <BodyWrapper>
+        <SignWrapper><Storefront counter /></SignWrapper>
         <Amount
+          saleKeypad
           style={amountStyle}
           hideToggle={true}
           hideCurrency={false}
           hideSecondary={true}
         />
-        {Platform.OS === 'ios' && (
-          <CardBalanceRow>
-            <TextButton
-              icon="credit-card"
-              title="Card balance"
-              disabled={readingCard}
-              onPress={readCardBalance}
-            />
-          </CardBalanceRow>
-        )}
-        <Note />
+        <Note compact />
         <NumPad />
       </BodyWrapper>
 
@@ -338,7 +379,18 @@ const Keypad = () => {
         </EventMessageWrapper>
       )}
 
-      <BtnsWrapper>
+      <PaymentMethods lightningHint={lightningHint} hasAmount={!!isValidAmount} busy={working}
+        onLightning={() => chooseMethod(onCreateInvoice)} signet={isSignetRegister}
+        chainAvailable={chainAvailable} chainBelowMinimum={hasAmount && saleAmountInSats() < MIN_CHAIN_SATS}
+        onChain={() => chooseMethod(() => salePayment('chain'))}
+        onCard={() => chooseMethod(() => salePayment('cashu'))} />
+      <CardBalanceRow><TextButton icon="credit-card" title="Card balance"
+        disabled={working || (Platform.OS === 'ios' && readingCard)}
+        onPress={() => {
+          if (Platform.OS === 'android' && readingCard) toastShow({message:'Hold the card against this phone.'});
+          else void readCardBalance();
+        }} /></CardBalanceRow>
+      {rewardsEnabled && <BtnsWrapper>
         <ButtonRow>
           {rewardsEnabled && (
             <SecondaryButton
@@ -347,15 +399,8 @@ const Keypad = () => {
               btnStyle={rewardButtonStyle}
             />
           )}
-          <PrimaryButton
-            btnText="Next"
-            onPress={isValidAmount ? onCreateInvoice : () => {}}
-            btnStyle={
-              rewardsEnabled ? nextButtonWithRewardsStyle : nextButtonStyle
-            }
-          />
         </ButtonRow>
-      </BtnsWrapper>
+      </BtnsWrapper>}
     </Wrapper>
   );
 };
@@ -364,20 +409,23 @@ export default Keypad;
 
 const Wrapper = styled.View`
   flex: 1;
-  background-color: #fff;
+  background-color: #fbfcf5;
   padding-bottom: 80px;
+`;
+
+const SignWrapper = styled.View`
+  padding-horizontal: 20px;
 `;
 
 const BodyWrapper = styled.View`
   flex: 1;
 `;
 
-/** Sits under the amount's top-right history icon; iOS only. */
+/** A constant footer keeps every number in the same place throughout entry. */
 const CardBalanceRow = styled.View`
-  align-items: flex-end;
-  padding: 0 20px;
-  margin-top: -12px;
-  margin-bottom: 8px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
 `;
 
 const EventMessageWrapper = styled.View`

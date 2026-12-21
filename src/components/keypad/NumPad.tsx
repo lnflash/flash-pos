@@ -1,5 +1,4 @@
 import React from 'react';
-import {Dimensions} from 'react-native';
 import styled from 'styled-components/native';
 import Icon from 'react-native-vector-icons/FontAwesome6';
 
@@ -9,7 +8,6 @@ import {useAppDispatch, useAppSelector} from '../../store/hooks';
 // store
 import {updateAmount} from '../../store/slices/amountSlice';
 
-const height = Dimensions.get('screen').height;
 
 const NumPad = () => {
   const dispatch = useAppDispatch();
@@ -98,6 +96,7 @@ const NumPad = () => {
 export default NumPad;
 
 const RowWrapper = styled.View`
+  flex: 1;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -109,12 +108,13 @@ const NumbersWrapper = styled.View`
 
 const NumBtn = styled.TouchableOpacity`
   flex: 1;
-  height: ${height / 8.5}px;
+  height: 100%;
   justify-content: center;
   align-items: center;
 `;
 
 const NumText = styled.Text`
   font-size: 35px;
-  font-weight: bold;
+  font-family: 'Outfit-SemiBold';
+  color: #112d20;
 `;

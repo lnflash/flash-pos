@@ -1,5 +1,6 @@
 import React, {useEffect} from 'react';
-import {ViewStyle, Dimensions} from 'react-native';
+import {ViewStyle, Dimensions, Text, View, useWindowDimensions} from 'react-native';
+import {canopy} from '../canopy/Canopy';
 import styled from 'styled-components/native';
 import Icon from 'react-native-vector-icons/FontAwesome6';
 import {useNavigation} from '@react-navigation/native';
@@ -17,6 +18,7 @@ import {
 const {height} = Dimensions.get('screen');
 
 type Props = {
+  saleKeypad?: boolean;
   hideCurrency?: boolean;
   hideToggle?: boolean;
   hideSecondary?: boolean;
@@ -27,6 +29,7 @@ type Props = {
 type NavigationProp = StackNavigationProp<RootStackType, 'Home'>;
 
 const Amount: React.FC<Props> = ({
+  saleKeypad,
   hideCurrency,
   hideToggle,
   hideSecondary,
@@ -121,6 +124,18 @@ const Amount: React.FC<Props> = ({
   const primaryFontSize = calculateFontSize(primaryText, 48);
   const secondaryFontSize = calculateFontSize(secondaryText, 36);
 
+  const {height: windowHeight} = useWindowDimensions();
+  if (saleKeypad) {
+    return <SaleHeader style={style}>
+      <SaleTools><CurrencyPicker /><IconBtn accessibilityRole="button" accessibilityLabel="Transaction history" hitSlop={8} onPress={onTransactionHistory}>
+        <Icon name="clock-rotate-left" size={22} color="#315b41" solid />
+      </IconBtn></SaleTools>
+      <View style={{height:windowHeight < 700 ? 60 : 79,justifyContent:'center',alignItems:'center'}}>
+        <Text testID="keypad-sale-amount" accessibilityLabel={'Sale amount, ' + primaryText} numberOfLines={1}
+          adjustsFontSizeToFit minimumFontScale={0.38} style={{width:'100%',textAlign:'center',fontFamily:'Outfit-SemiBold',fontVariant:['tabular-nums'],color:canopy.ink,fontSize:windowHeight < 700 ? 44 : 58,includeFontPadding:false}}>{primaryText}</Text>
+      </View>
+    </SaleHeader>;
+  }
   return (
     <Wrapper style={style}>
       {!hideCurrency && (
@@ -181,6 +196,16 @@ const Amount: React.FC<Props> = ({
     </Wrapper>
   );
 };
+
+const SaleHeader = styled.View`
+  gap: 0px;
+  margin-bottom: 0px;
+`;
+const SaleTools = styled.View`
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+`;
 
 const Wrapper = styled.View`
   flex-direction: row;

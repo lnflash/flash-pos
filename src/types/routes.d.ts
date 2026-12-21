@@ -1,8 +1,10 @@
 type RootStackType = {
   Welcome: undefined;
   Auth: undefined;
-  Home: undefined;
+  Home: {screen: 'Support'} | undefined;
   Keypad: undefined;
+  OnChainCheckout: {wallet: string; ref: string};
+  OnChainHistory: undefined;
   Rewards: RewardsScreenParams | undefined;
   Paycode: undefined;
   Profile: undefined;
@@ -14,12 +16,14 @@ type RootStackType = {
     title?: string;
     handoff?: boolean;
     amountText?: string;
+    transactionId?: string;
+    destination?: 'flash';
     /** DEV preview's hand-off proof: no NFC, store or printing on Success. */
     preview?: boolean;
   };
   RewardsSuccess: RewardsSuccessParams;
   FlashcardBalance: undefined;
-  TransactionHistory: undefined;
+  TransactionHistory: undefined | {filter: import('../utils/historyFeed').HistoryFilter};
   RewardsSettings: undefined;
   RegisteredRewardCards: undefined;
   EventSettings: undefined;

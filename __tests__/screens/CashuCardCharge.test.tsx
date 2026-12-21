@@ -345,7 +345,7 @@ describe('CashuCardCharge', () => {
     expect(routes[0]).toBe(HOME);
     expect(routes[1]).toEqual({
       name: 'Success',
-      params: {title: 'Charged 16 sats — paid by eCash card', handoff: true},
+      params: {title: 'Charged 16 sats — paid by eCash card', handoff: true, transactionId: expect.stringMatching(/^cashu_/)},
     });
     expect(navigation.pop).not.toHaveBeenCalled();
     expect(navigation.navigate).not.toHaveBeenCalled();

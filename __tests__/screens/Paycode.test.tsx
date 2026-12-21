@@ -27,8 +27,13 @@ jest.mock('../../src/components', () => ({
 jest.mock('react-native-qrcode-svg', () => {
   const MockReact = require('react');
   const {Text} = require('react-native');
-  return ({value}: {value: string}) =>
-    MockReact.createElement(Text, {testID: 'qr-value'}, value);
+  return ({value, getRef}: {value: string; getRef: (node: unknown) => void}) => {
+    MockReact.useEffect(() => {
+      getRef({toDataURL: (callback: (image: string) => void) => callback('rendered-merchant-qr')});
+      return () => getRef(null);
+    }, [getRef]);
+    return MockReact.createElement(Text, {testID: 'qr-value'}, value);
+  };
 });
 
 const renderPaycode = (username = 'TestMerchant') => {
@@ -62,7 +67,7 @@ describe('Paycode screen', () => {
     expect(getByText(`Pay TestMerchant@${FLASH_LN_ADDRESS}`)).toBeTruthy();
     expect(
       getByText(
-        'Display this static QR code online or in person to allow anybody to pay testmerchant.',
+        'Scan to pay with Lightning',
       ),
     ).toBeTruthy();
   });
@@ -97,8 +102,8 @@ describe('Paycode screen', () => {
   it('prints the paycode from the print button', () => {
     const {getByText} = renderPaycode();
 
-    fireEvent.press(getByText('Print QR code'));
+    fireEvent.press(getByText('Print pay code'));
 
-    expect(mockPrintPaycode).toHaveBeenCalledTimes(1);
+    expect(mockPrintPaycode).toHaveBeenCalledWith('rendered-merchant-qr');
   });
 });

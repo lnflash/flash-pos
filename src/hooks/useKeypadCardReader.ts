@@ -266,7 +266,7 @@ async function topUpParams(
  * sheet over the app. `readOnce` runs the same session once, on demand, under
  * the sheet, and does not re-arm.
  */
-export function useKeypadCardReader() {
+export function useKeypadCardReader(enabled = true, passive = true) {
   const navigation = useNavigation<KeypadNav>();
   const {handleTag, setNfcBusy} = useFlashcard();
   const [reading, setReading] = useState(false);
@@ -387,8 +387,9 @@ export function useKeypadCardReader() {
 
   useFocusEffect(
     useCallback(() => {
+      if (!enabled) {return;}
       const gen = ++focusGenRef.current;
-      if (Platform.OS === 'android') {
+      if (passive && Platform.OS === 'android') {
         // ENG-704: flush any request still pending before the first arm.
         // Card screens release their own request from `beforeRemove`
         // (useCardSessionRelease), before this focus lands; this is the
@@ -412,7 +413,7 @@ export function useKeypadCardReader() {
         }
         setNfcBusy(false);
       };
-    }, [armLoop, setNfcBusy]),
+    }, [enabled, passive, armLoop, setNfcBusy]),
   );
 
   /** iOS: one session under the system sheet. Safe to press twice. */

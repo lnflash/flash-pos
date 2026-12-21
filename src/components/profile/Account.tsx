@@ -1,5 +1,7 @@
 import React from 'react';
 import {Icon} from '@rneui/themed';
+import {Pressable} from 'react-native';
+import {Storefront} from '../canopy/Storefront';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {Column, Container, Key, Label, Value, Wrapper} from './styled';
@@ -26,17 +28,12 @@ const Account = () => {
 
   return (
     <Wrapper>
-      <Label>Account</Label>
-      <Container
-        activeOpacity={0.5}
+      <Label accessibilityRole="header">Settings</Label>
+      <Storefront edit />
+      <Pressable accessibilityRole="button" accessibilityLabel={'Copy Lightning address ' + lnAddress}
         onPress={() => Clipboard.setString(lnAddress)}>
-        <Icon name={'at-outline'} type="ionicon" />
-        <Column>
-          <Key>Your Lightning address</Key>
-          <Value>{lnAddress}</Value>
-        </Column>
-        <Icon name={'copy-outline'} type="ionicon" />
-      </Container>
+        <Value>Your Lightning address · {lnAddress}</Value>
+      </Pressable>
       {/* PayCode Navigation */}
       <Container activeOpacity={0.5} onPress={onViewPaycode}>
         <Icon name={'qr-code-outline'} type="ionicon" />

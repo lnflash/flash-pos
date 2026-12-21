@@ -10,6 +10,7 @@ type Props = {
   textStyle?: TextStyle;
   btnStyle?: ViewStyle;
   testID?: string;
+  disabled?: boolean;
   onPress: () => void;
 };
 
@@ -22,12 +23,15 @@ const SecondaryButton: React.FC<Props> = ({
   textStyle,
   btnStyle,
   testID,
+  disabled = false,
   onPress,
 }) => {
   return (
     <Wrapper
       testID={testID}
-      style={btnStyle}
+      disabled={disabled}
+      accessibilityState={{disabled}}
+      style={disabled ? [btnStyle, {opacity: 0.5}] : btnStyle}
       onPress={onPress}
       activeOpacity={0.5}>
       {icon && (

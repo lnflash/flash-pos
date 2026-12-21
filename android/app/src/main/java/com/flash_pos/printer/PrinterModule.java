@@ -78,6 +78,40 @@ public class PrinterModule extends ReactContextBaseJavaModule {
     }
 
     @ReactMethod
+    public void isReceiptPrinterConnected(com.facebook.react.bridge.Promise result) {
+        result.resolve(printerInterface != null);
+    }
+
+    @ReactMethod
+    public void printMerchantReceipt(String merchant, String status, String amount,
+                                     String details, com.facebook.react.bridge.Promise result) {
+        PrinterInterface printer = printerInterface;
+        if (printer == null) {
+            result.reject("printer_unavailable", "Printer disconnected");
+            return;
+        }
+        try {
+            printer.setAlignment(1);
+            printer.setTextBold(true);
+            printer.printText("FLASH POS\n" + merchant + "\n");
+            printer.printText(status + "\n");
+            printer.setTextSize(32);
+            printer.printText(amount + "\n");
+            printer.setTextSize(24);
+            printer.setTextBold(false);
+            printer.printText("------------------------\n");
+            printer.setAlignment(0);
+            printer.printText(details + "\n");
+            printer.setAlignment(1);
+            printer.printText("------------------------\nMERCHANT RECEIPT\n");
+            printer.nextLine(4);
+            result.resolve(true);
+        } catch (RemoteException e) {
+            result.reject("print_failed", "Printer did not confirm the receipt", e);
+        }
+    }
+
+    @ReactMethod
     void printText(String text){
         if(printerInterface!=null){
             try {

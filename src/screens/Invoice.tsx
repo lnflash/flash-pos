@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {Platform, Share} from 'react-native';
+import {Platform, Share, ScrollView, Text} from 'react-native';
+import {canopy} from '../components/canopy/Canopy';
 import styled from 'styled-components/native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {StackScreenProps} from '@react-navigation/stack';
@@ -67,7 +68,7 @@ const Invoice: React.FC<Props> = ({navigation}) => {
   );
   const {satAmount, displayAmount, currency, isPrimaryAmountSats, memo} =
     useAppSelector(state => state.amount);
-  const {username} = useAppSelector(state => state.user);
+  const {username, walletId} = useAppSelector(state => state.user);
   const persistedRewardEnabled = useAppSelector(selectIsRewardEnabled);
   const isRewardEnabled = isRewardsEnabled() && persistedRewardEnabled;
   const rewardConfig = useAppSelector(selectRewardConfig);
@@ -266,7 +267,7 @@ const Invoice: React.FC<Props> = ({navigation}) => {
         isPrimaryAmountSats: isPrimaryAmountSats || false,
       },
       merchant: {
-        username: username || 'Unknown',
+        walletId, username: username || 'Unknown',
       },
       invoice: {
         paymentHash: paymentHash || '',
@@ -288,7 +289,7 @@ const Invoice: React.FC<Props> = ({navigation}) => {
 
     // Navigate to Success screen
     if (satAmount) {
-      navigation.replace('Success');
+      navigation.replace('Success', {destination: 'flash', transactionId: transactionData.id});
     }
   }, [
     dispatch,
@@ -297,7 +298,7 @@ const Invoice: React.FC<Props> = ({navigation}) => {
     displayAmount,
     currency,
     isPrimaryAmountSats,
-    username,
+    username, walletId,
     paymentRequest,
     paymentSecret,
     memo,
@@ -526,13 +527,9 @@ const Invoice: React.FC<Props> = ({navigation}) => {
 
   return (
     <Wrapper>
-      {Platform.OS === 'ios' && <NfcButton />}
-      <PrimaryButton
-        icon="credit-card"
-        btnText="Pay by Flashcard"
-        onPress={() => routeCardPayment()}
-      />
-      <InnerWrapper>
+      <ScrollView contentContainerStyle={{paddingVertical: 10}} keyboardShouldPersistTaps="handled">
+        <Text accessibilityRole="header" style={{color: canopy.ink, fontFamily: 'Outfit-SemiBold', fontSize: 17}}>Lightning</Text>
+        {Platform.OS === 'ios' && <NfcButton />}
         <Amount
           hideTransactionHistory={!!paymentRequest}
           hideCurrency
@@ -551,7 +548,8 @@ const Invoice: React.FC<Props> = ({navigation}) => {
             />
           </RowWrapper>
         )}
-      </InnerWrapper>
+        <TextButton icon="credit-card" title="Pay by Flashcard" onPress={() => routeCardPayment()} />
+      </ScrollView>
       <PrimaryButton btnText="Back" onPress={() => navigation.goBack()} />
       <CardTapSheet
         visible={isScanning}
@@ -566,13 +564,9 @@ export default Invoice;
 
 const Wrapper = styled.View`
   flex: 1;
-  background-color: #fff;
+  background-color: ${canopy.page};
   padding-bottom: 20px;
   padding-horizontal: 20px;
-`;
-
-const InnerWrapper = styled.View`
-  flex: 1;
 `;
 
 const RowWrapper = styled.View`
