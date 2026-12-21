@@ -5,6 +5,25 @@ default_platform(:ios)
 
 # ==================== Helper Functions ====================
 
+# Match supplies the installed profile. Confirm its UUID still belongs to an active
+# App Store profile for this bundle before allowing the archive or export.
+def active_match_profile(bundle_id)
+  prefix = "sigh_#{bundle_id}_appstore"
+  uuid = ENV.fetch(prefix)
+  name = ENV.fetch("#{prefix}_profile-name")
+  profiles = Spaceship::ConnectAPI::Profile.all(
+    filter: { name: name, profileType: "IOS_APP_STORE" },
+    includes: "bundleId",
+    fields: { profiles: "name,uuid,profileState,profileType,expirationDate,bundleId", bundleIds: "identifier" }
+  )
+  valid = profiles.any? do |profile|
+    profile.uuid == uuid && profile.name == name &&
+      profile.bundle_id&.identifier == bundle_id && profile.valid?
+  end
+  UI.user_error!("Match did not install an active App Store profile for #{bundle_id}") unless valid
+  name
+end
+
 # Get version from latest git tag matching pattern
 def version_from_git_tag(platform)
   # Try to get the latest tag for this platform
@@ -96,6 +115,9 @@ platform :ios do
       is_key_content_base64: true
     )
 
+    setup_signing
+    profile = active_match_profile("com.flash.pos")
+
     # Update version from git tag if present
     update_ios_version_from_tag
 
@@ -114,10 +136,11 @@ platform :ios do
       workspace: "ios/flash_pos.xcworkspace",
       scheme: "flash_pos",
       export_method: "app-store",
-      xcargs: "CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER='match AppStore com.flash.pos' CODE_SIGN_IDENTITY='Apple Distribution'",
+      skip_profile_detection: true,
+      xcargs: "CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER='#{profile}' CODE_SIGN_IDENTITY='Apple Distribution'",
       export_options: {
         provisioningProfiles: {
-          "com.flash.pos" => "match AppStore com.flash.pos"
+          "com.flash.pos" => profile
         }
       }
     )
@@ -155,6 +178,9 @@ platform :ios do
       is_key_content_base64: true
     )
 
+    setup_signing
+    profile = active_match_profile("com.flash.pos")
+
     # Update version from git tag if present
     update_ios_version_from_tag
 
@@ -173,10 +199,11 @@ platform :ios do
       workspace: "ios/flash_pos.xcworkspace",
       scheme: "flash_pos",
       export_method: "app-store",
-      xcargs: "CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER='match AppStore com.flash.pos' CODE_SIGN_IDENTITY='Apple Distribution'",
+      skip_profile_detection: true,
+      xcargs: "CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER='#{profile}' CODE_SIGN_IDENTITY='Apple Distribution'",
       export_options: {
         provisioningProfiles: {
-          "com.flash.pos" => "match AppStore com.flash.pos"
+          "com.flash.pos" => profile
         }
       }
     )
@@ -223,7 +250,7 @@ platform :ios do
     match(
       type: "appstore",
       app_identifier: "com.flash.pos",
-      readonly: is_ci,
+      readonly: true,
       keychain_name: is_ci ? "ci_keychain" : nil,
       keychain_password: is_ci ? ENV["MATCH_PASSWORD"] : nil
     )
