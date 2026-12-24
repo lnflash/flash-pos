@@ -44,4 +44,23 @@ describe('useSatPrice offline (ENG-703)', () => {
 
     hook.unmount();
   });
+  it('returns the same USD per sat for a fresh quote and for the normal keypad price', async () => {
+    const data = {realtimePrice: {__typename: 'RealtimePrice', timestamp: 1234,
+      btcSatPrice: {__typename: 'Price', base: 5, offset: 2},
+      usdCentPrice: {__typename: 'Price', base: 1, offset: 0}, denominatorCurrency: 'USD'}};
+    global.fetch = jest.fn(async () => new Response(JSON.stringify({data}), {
+      status: 200, headers: {'Content-Type': 'application/json'},
+    })) as unknown as typeof fetch;
+    const client = require('../../src/graphql/ApolloClient').default;
+    const useSatPrice = require('../../src/hooks/useSatPrice').default;
+    const wrapper = ({children}: {children: React.ReactNode}) => <ApolloProvider client={client}>{children}</ApolloProvider>;
+    const hook = renderHook(() => useSatPrice(), {wrapper});
+    try {
+      let quote = 0;
+      await act(async () => {quote = await hook.result.current.refetchPrice();});
+      expect(quote).toBeCloseTo(0.0005, 8);
+      expect(hook.result.current.satsToUsd(1)).toBeCloseTo(quote, 8);
+    } finally {hook.unmount();}
+  });
+
 });

@@ -1,3 +1,4 @@
+import {setUserData} from '../../src/store/slices/userSlice';
 import {store} from '../../src/store';
 import {
   addTransaction,
@@ -5,11 +6,14 @@ import {
   clearTransactionHistory,
   removeTransaction,
   selectTransactionStatistics,
+  selectAllTransactions,
+  selectLastTransaction,
 } from '../../src/store/slices/transactionHistorySlice';
 
 describe('transactionHistorySlice', () => {
   beforeEach(() => {
-    store.dispatch(clearTransactionHistory());
+    store.dispatch(setUserData({username: 'testmerchant', walletId: 'wallet-1'}));
+    store.dispatch(clearTransactionHistory(store.getState().user));
   });
 
   const mockTransaction: TransactionData = {
@@ -39,6 +43,30 @@ describe('transactionHistorySlice', () => {
     memo: 'Test payment',
     status: 'completed',
   };
+
+  it('isolates legacy and wallet-tagged receipts, totals, last receipt and clearing across logins', () => {
+    const a = {username: 'TESTMERCHANT', walletId: 'wallet-1'};
+    const b = {username: 'second', walletId: 'wallet-2'};
+    const legacy = {...mockTransaction, id: 'legacy', merchant: {username: ' TestMerchant '}};
+    const tagged = {...mockTransaction, id: 'tagged', merchant: b};
+    const unassigned = {...mockTransaction, id: 'unassigned', merchant: {username: 'Unknown'}};
+    for (const receipt of [legacy, tagged, unassigned]) {store.dispatch(addTransaction(receipt));}
+    store.dispatch(setUserData({username: '', walletId: ''}));
+    expect(selectAllTransactions(store.getState())).toEqual([]);
+    expect(selectLastTransaction(store.getState())).toBeUndefined();
+    store.dispatch(setUserData(b));
+    expect(selectAllTransactions(store.getState())).toEqual([tagged]);
+    expect(selectLastTransaction(store.getState())).toEqual(tagged);
+    store.dispatch(setUserData(a));
+    expect(selectTransactionStatistics(store.getState()).totalSales).toEqual(1000);
+    store.dispatch(clearTransactionHistory(a));
+    expect(selectAllTransactions(store.getState())).toEqual([]);
+    store.dispatch(setUserData(b));
+    expect(selectAllTransactions(store.getState())).toEqual([tagged]);
+    store.dispatch(clearTransactionHistory(b));
+    expect(store.getState().transactionHistory.transactions).toEqual([unassigned]);
+    store.dispatch(removeTransaction(unassigned.id));
+  });
 
   describe('addTransaction', () => {
     it('should add a transaction to the history', () => {
@@ -235,7 +263,8 @@ describe('transactionHistorySlice', () => {
   describe('clearTransactionHistory', () => {
     it('should clear all transactions', () => {
       store.dispatch(addTransaction(mockTransaction));
-      store.dispatch(clearTransactionHistory());
+      store.dispatch(setUserData({username: 'testmerchant', walletId: 'wallet-1'}));
+    store.dispatch(clearTransactionHistory(store.getState().user));
 
       const state = store.getState();
       expect(state.transactionHistory.transactions).toHaveLength(0);

@@ -14,7 +14,9 @@ tags:
 - assertNotVisible:
     id: 'pin-sheet'
 - extendedWaitUntil:
-    visible: 'Charged 3 sats — paid by eCash card'
+    visible:
+      id: 'receipt-total'
+      text: '3 sats'
     timeout: 60000
 - runScript:
     file: scripts/assert-state.js

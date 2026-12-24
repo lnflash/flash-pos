@@ -1,4 +1,6 @@
 import React from 'react';
+import {Platform} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import styled from 'styled-components/native';
 import {Text, PlatformPressable} from '@react-navigation/elements';
 import {Icon} from '@rneui/themed';
@@ -14,7 +16,6 @@ import {useLinkBuilder} from '@react-navigation/native';
 // store
 import {
   selectRewardConfig,
-  selectEventConfig,
 } from '../store/slices/rewardSlice';
 import {isRewardsEnabled} from '../utils/featureFlags';
 
@@ -24,6 +25,7 @@ import {Keypad, Profile, Rewards, SupportChat} from '../screens';
 // assets
 import Background from '../assets/icons/background.png';
 
+const tabPage = {flex: 1, backgroundColor: '#fbfcf5'};
 const Tab = createBottomTabNavigator();
 
 const tabs = [
@@ -118,27 +120,19 @@ const MyTabBar = ({state, descriptors, navigation}: BottomTabBarProps) => {
 };
 
 export const HomeTabs = () => {
-  const {username} = useAppSelector(state => state.user);
   const rewardConfig = useAppSelector(selectRewardConfig);
-  const eventConfig = useAppSelector(selectEventConfig);
   const rewardsFeatureEnabled = isRewardsEnabled();
   const shouldShowRewardsTab =
     rewardsFeatureEnabled && rewardConfig.showStandaloneRewards;
 
-  // Determine header title based on event mode
-  const isEventActive = eventConfig.eventModeEnabled && eventConfig.eventActive;
-  const headerTitle =
-    isEventActive && eventConfig.eventDisplayName
-      ? eventConfig.eventDisplayName
-      : `Pay to ${username}`;
-
   return (
+    <SafeAreaView style={tabPage} edges={Platform.OS === 'ios' ? ['top'] : []}>
     <Tab.Navigator
       tabBar={renderTabBar}
       detachInactiveScreens={false}
       screenOptions={{
         headerShadowVisible: false,
-        headerTitle: headerTitle,
+        headerShown: false,
         headerTitleStyle: {fontFamily: 'Outfit-Bold'},
         headerTitleAlign: 'center',
         animation: 'shift',
@@ -162,6 +156,7 @@ export const HomeTabs = () => {
         options={{headerShown: false}}
       />
     </Tab.Navigator>
+    </SafeAreaView>
   );
 };
 

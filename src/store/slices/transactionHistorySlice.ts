@@ -5,6 +5,16 @@ import {
   validateTransactionData,
 } from '../../utils/transactionHelpers';
 
+type Merchant = TransactionData['merchant'];
+type HistoryRoot = {transactionHistory: TransactionHistoryState; user: Merchant};
+
+function ownsReceipt(row: TransactionData, merchant: Merchant): boolean {
+  const current = merchant.username?.trim().toLowerCase();
+  if (!current || current === 'unknown') {return false;}
+  if (row.merchant?.walletId) {return row.merchant.walletId === merchant.walletId;}
+  return row.merchant?.username?.trim().toLowerCase() === current;
+}
+
 const initialState: TransactionHistoryState = {
   transactions: [],
   lastTransaction: undefined,
@@ -47,7 +57,10 @@ export const transactionHistorySlice = createSlice({
 
       // Keep only maxTransactions
       if (state.transactions.length > state.maxTransactions) {
-        state.transactions = state.transactions.slice(0, state.maxTransactions);
+        let ownedCount = 0;
+        state.transactions = state.transactions.filter(row =>
+          !ownsReceipt(row, newTransaction.merchant) || ++ownedCount <= state.maxTransactions,
+        );
       }
 
       // Update last transaction if it's completed
@@ -73,9 +86,11 @@ export const transactionHistorySlice = createSlice({
       }
     },
 
-    clearTransactionHistory: state => {
-      state.transactions = [];
-      state.lastTransaction = undefined;
+    clearTransactionHistory: (state, action: PayloadAction<Merchant>) => {
+      state.transactions = state.transactions.filter(row => !ownsReceipt(row, action.payload));
+      if (state.lastTransaction && ownsReceipt(state.lastTransaction, action.payload)) {
+        state.lastTransaction = undefined;
+      }
     },
 
     removeTransaction: (state, action: PayloadAction<string>) => {
@@ -102,10 +117,14 @@ export const {
 export default transactionHistorySlice.reducer;
 
 // Selectors for External Payment Rewards analytics
-export const selectAllTransactions = (state: any) =>
-  state.transactionHistory.transactions;
-export const selectLastTransaction = (state: any) =>
-  state.transactionHistory.lastTransaction;
+export const selectAllTransactions = createSelector(
+  [(state: HistoryRoot) => state.transactionHistory.transactions, (state: HistoryRoot) => state.user],
+  (transactions, merchant) => transactions.filter(row => ownsReceipt(row, merchant)),
+);
+export const selectLastTransaction = (state: HistoryRoot) => {
+  const last = state.transactionHistory.lastTransaction;
+  return last && ownsReceipt(last, state.user) ? last : selectAllTransactions(state).find(row => row.status === 'completed');
+};
 
 // Transaction type filtering selectors
 export const selectLightningTransactions = createSelector(

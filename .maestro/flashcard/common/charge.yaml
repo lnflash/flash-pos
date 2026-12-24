@@ -1,6 +1,6 @@
-# Keypad → bill → Next → the card charge → "Tap card to charge".
-# A sub-cent SAT bill skips the invoice (Keypad.tsx) and lands on
-# CashuCardCharge directly. With the bridge set the tap is implicit.
+# Keypad → bill → Cashu Card → the card charge → "Tap card to charge".
+# A card sale does not create a Lightning invoice. With the bridge set the
+# tap is implicit.
 # env: D1, D2 — the bill's digits (D2 may be empty)
 appId: com.flash.pos
 ---
@@ -12,7 +12,8 @@ appId: com.flash.pos
     commands:
       - tapOn:
           id: 'numpad-${D2}'
-- tapOn: 'Next'
+- tapOn:
+    id: 'keypad-method-cashu'
 - extendedWaitUntil:
     visible:
       id: 'charge-view'

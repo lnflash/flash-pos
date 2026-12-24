@@ -22,6 +22,7 @@ describe('amount utilities', () => {
 
     it('rejects amounts below one cent', () => {
       expect(validateInvoiceAmount(0.00000001, 1).valid).toBe(false);
+      expect(validateInvoiceAmount(0.0009, 10).valid).toBe(false);
     });
 
     it('rejects amounts above the POS maximum', () => {

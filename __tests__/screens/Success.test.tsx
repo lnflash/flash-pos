@@ -83,7 +83,7 @@ const renderSuccess = (
       invoice: invoiceSlice,
       user: userSlice,
     },
-    preloadedState,
+    preloadedState: {user: {...userSlice(undefined, {type: 'init'}), username: 'dreadmax'}, ...preloadedState},
   });
   const navigation = {reset: jest.fn(), navigate: jest.fn()};
   return render(
@@ -114,12 +114,12 @@ describe('Success amount', () => {
         lastTransaction: ecashTransaction,
         maxTransactions: 50,
       },
-    });
+    }, {transactionId: ecashTransaction.id});
 
-    expect(getByText('J$ 1')).toBeTruthy();
+    expect(getByText('J$ 1 JMD')).toBeTruthy();
   });
 
-  it('falls back to the amount slice when nothing has been recorded yet', () => {
+  it('keeps an unrecorded keypad amount off the receipt', () => {
     const {getByText} = renderSuccess({
       amount: {
         currency: jmd,
@@ -136,7 +136,7 @@ describe('Success amount', () => {
       },
     });
 
-    expect(getByText('J$ 250')).toBeTruthy();
+    expect(getByText('Open history to check the sale record.')).toBeTruthy();
   });
 
   it('renders a sat-denominated record unit-last and pluralised, like the keypad', () => {
@@ -158,7 +158,7 @@ describe('Success amount', () => {
         lastTransaction: satTransaction,
         maxTransactions: 50,
       },
-    });
+    }, {transactionId: satTransaction.id});
 
     expect(getByText('13 sats')).toBeTruthy();
   });
@@ -180,7 +180,7 @@ describe('Success amount', () => {
         lastTransaction: satTransaction,
         maxTransactions: 50,
       },
-    });
+    }, {transactionId: satTransaction.id});
 
     expect(getByText('1 sat')).toBeTruthy();
   });
@@ -198,7 +198,7 @@ describe('Success hand-off from the card charge', () => {
   it('puts the badge exactly where the charge finale lands it, in every flow', () => {
     const expectedTop = successBadgeCenter(frame).y - 40;
     for (const params of [{}, {handoff: true}]) {
-      const {getByTestId, unmount} = renderSuccess({}, params);
+      const {getByTestId, unmount} = renderSuccess({}, {...params, preview:true});
       const top = StyleSheet.flatten(
         getByTestId('success-hero').props.style,
       ).top;
@@ -220,7 +220,7 @@ describe('Success hand-off from the card charge', () => {
     const {getByText, unmount} = renderSuccess(
       {},
       {
-        handoff: true,
+        preview: true, handoff: true,
         title: 'Charged 12 sats — paid by eCash card',
       },
     );
@@ -253,7 +253,7 @@ describe('Success hand-off from the card charge', () => {
     try {
       const {getByText} = renderSuccess(
         {},
-        {handoff: true, title: 'Charged 12 sats — paid by eCash card'},
+        {preview:true, handoff: true, title: 'Charged 12 sats — paid by eCash card'},
       );
       const title = getByText('Charged 12 sats — paid by eCash card');
       // The Animated.View around the title carries the entrance transform.

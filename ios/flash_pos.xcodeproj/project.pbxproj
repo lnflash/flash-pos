@@ -12,18 +12,51 @@
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
+		16388980BFDF4ED3D41BF9FD /* flight08.png in Resources */ = {isa = PBXBuildFile; fileRef = 3DEB894ED2CD63333AFEC44F /* flight08.png */; };
+		2776DB933D904AA3A836221C /* flightFarWing.png in Resources */ = {isa = PBXBuildFile; fileRef = 871ED50B5AD5454AB4519C80 /* flightFarWing.png */; };
+		32C74864D5A544E0BBADD90A /* flightTorso.png in Resources */ = {isa = PBXBuildFile; fileRef = 76BC10CE9AC547E49D8F7716 /* flightTorso.png */; };
+		3ADF8B006BD0B26B917AABCF /* PaymentFlight.m in Sources */ = {isa = PBXBuildFile; fileRef = 159F8C04FBEE6A97BEBC06E3 /* PaymentFlight.m */; };
+		422D830D1045B67DF982FB3B /* flight10.png in Resources */ = {isa = PBXBuildFile; fileRef = 6CB710BD63C755043CCC7D5B /* flight10.png */; };
+		45683EA66F0D6C4CDB2E0E5D /* flight06.png in Resources */ = {isa = PBXBuildFile; fileRef = 9A6B1E8BFCB50D70B6C187B5 /* flight06.png */; };
+		5265B00A8967CD261EDEB3EE /* flower2.png in Resources */ = {isa = PBXBuildFile; fileRef = BE77FD6A007093E04C00662B /* flower2.png */; };
+		5C4C944451B4DECC22B359A4 /* flower0.png in Resources */ = {isa = PBXBuildFile; fileRef = FB34CD0DFC9D0C40B6651852 /* flower0.png */; };
+		5DF098AB511AA99BC5E1F2DF /* flight05.png in Resources */ = {isa = PBXBuildFile; fileRef = 94EB5A8D25058352DD052F32 /* flight05.png */; };
 		5FC3B43F4A316DDED70706BA /* libPods-flash_pos.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3601E60E9426FEAA60C1B569 /* libPods-flash_pos.a */; };
+		659AEABA2FA6B99FAFB54D8E /* flight14.png in Resources */ = {isa = PBXBuildFile; fileRef = BCE706EED4AC7555B8377616 /* flight14.png */; };
+		6E3B4B2988B4E8423E0F735B /* PaymentFlightAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68C86A7B1E38D14B5C794793 /* PaymentFlightAttributes.swift */; };
 		739EECBBEE639AED41CF0851 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
+		74A09D066A40307B61238BD4 /* PaymentFlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40E26D443F283D8C29B7E3A5 /* PaymentFlight.swift */; };
+		78313B7127DEE065F0F43BB0 /* PaymentFlightWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FE76E95377C49AD292C3F4C /* PaymentFlightWidget.swift */; };
 		7C0B402982C7496686D94035 /* Outfit-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 340800F56640486BA2A5C92F /* Outfit-Thin.ttf */; };
 		7D07033F983045B3A3A5E2AD /* Outfit-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2F35321C8C4B443D9F32B9C5 /* Outfit-ExtraLight.ttf */; };
+		7D326327D46F0F5587C81D15 /* flight07.png in Resources */ = {isa = PBXBuildFile; fileRef = 0A5B0BC050994E7D1E588026 /* flight07.png */; };
 		7F2F7A1523954D539F1E8988 /* Outfit-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 25792A3065B0419085318EE1 /* Outfit-ExtraBold.ttf */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		847087BB61819EDE5FFDBED2 /* flower3.png in Resources */ = {isa = PBXBuildFile; fileRef = 5499BF7A75BDADE324603C0F /* flower3.png */; };
 		85FFAFDFD75445BC9EBB6B1F /* Outfit-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5E131B004DCD4ABBAD999730 /* Outfit-Black.ttf */; };
 		901572041AD74275979BC0E1 /* Outfit-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 62C4310BA84D433FA429B080 /* Outfit-Regular.ttf */; };
 		90BAFF57ACD5B56CA25BBA22 /* libPods-flash_pos-flash_posTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FDA5C87F006E0E1FDB3696C /* libPods-flash_pos-flash_posTests.a */; };
+		99AC6FC9584D565A60F9E4D3 /* flight02.png in Resources */ = {isa = PBXBuildFile; fileRef = DB47928A28A3D9D7657A1815 /* flight02.png */; };
+		9CA2BA7E4CE2884FEEE4C189 /* flight13.png in Resources */ = {isa = PBXBuildFile; fileRef = 0A57DFD1CCA17F9FC44E785A /* flight13.png */; };
+		9D5E4B9BCE294BAC869D1122 /* flightBody.png in Resources */ = {isa = PBXBuildFile; fileRef = CA8242180E2148F79E8699EF /* flightBody.png */; };
+		A725D85D1EF135E03CA671BF /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 34E53EDA644A455D6988645A /* Foundation.framework */; };
 		AA1DD132887F4755A6291D3F /* Outfit-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DCE2975286434A65999F1341 /* Outfit-Light.ttf */; };
+		B1078A9F475E47BC2720A482 /* flight04.png in Resources */ = {isa = PBXBuildFile; fileRef = 2B0999AAC9AAD595A5AD4ACC /* flight04.png */; };
+		B7510A010000000000000001 /* NoteDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7510A010000000000000001 /* NoteDictation.swift */; };
+		B7510A010000000000000002 /* NoteDictation.m in Sources */ = {isa = PBXBuildFile; fileRef = A7510A010000000000000002 /* NoteDictation.m */; };
+		C2420205DC9228B2D57E974E /* flight09.png in Resources */ = {isa = PBXBuildFile; fileRef = A8F962EFA04ADCE998732AEA /* flight09.png */; };
+		C27FCA2E1399212A2F2BE44C /* flight15.png in Resources */ = {isa = PBXBuildFile; fileRef = 1FDA226ED79EBF51B6BC23E2 /* flight15.png */; };
+		C9DB4559D1801B8EB122395F /* flight00.png in Resources */ = {isa = PBXBuildFile; fileRef = AD992163A68F8F15D5195EB1 /* flight00.png */; };
+		D5143DE845D54962986ED346 /* flightWing.png in Resources */ = {isa = PBXBuildFile; fileRef = 537F79A4F4854BCD9D8E6E38 /* flightWing.png */; };
+		D8C273170EB7F8E2921104EB /* PaymentFlightAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68C86A7B1E38D14B5C794793 /* PaymentFlightAttributes.swift */; };
+		DDC662768B5113DFA2613B63 /* PaymentFlightWidget.appex in Embed Payment Activity */ = {isa = PBXBuildFile; fileRef = 027740CFD075C12190E8B561 /* PaymentFlightWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E02ED45253BD72A4ED7E2015 /* flower1.png in Resources */ = {isa = PBXBuildFile; fileRef = 1C969AF768DD51F31585AFAB /* flower1.png */; };
 		E06606FE639A4B01B5EEE700 /* Outfit-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B0B417E335DD42378EAD844D /* Outfit-SemiBold.ttf */; };
+		E2A5B23F49753D134810CBF5 /* flight11.png in Resources */ = {isa = PBXBuildFile; fileRef = 60ADBEF3530C07F47EF590E6 /* flight11.png */; };
+		F5006C24C0ECAF30CB27F997 /* flight12.png in Resources */ = {isa = PBXBuildFile; fileRef = D34A34C8826282D7A91F1854 /* flight12.png */; };
 		F555F6547E254681AC81958A /* Outfit-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3A3648E725B8467D99F8728A /* Outfit-Medium.ttf */; };
+		F6F63DD0EC23EBDB23F556CF /* flight03.png in Resources */ = {isa = PBXBuildFile; fileRef = 3B0624967EA2872EF779FCF6 /* flight03.png */; };
+		F9055C353C09B62335533E39 /* flight01.png in Resources */ = {isa = PBXBuildFile; fileRef = 0D08C4D734662698FA2514D2 /* flight01.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -34,13 +67,38 @@
 			remoteGlobalIDString = 13B07F861A680F5B00A75B9A;
 			remoteInfo = flash_pos;
 		};
+		AD8E63F47221CCBBE22FD895 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 883B51946E2FFC682CC06B9C;
+			remoteInfo = PaymentFlightWidget;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E41E2F91F6353A195F0838E7 /* Embed Payment Activity */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				DDC662768B5113DFA2613B63 /* PaymentFlightWidget.appex in Embed Payment Activity */,
+			);
+			name = "Embed Payment Activity";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		00E356EE1AD99517003FC87E /* flash_posTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = flash_posTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		00E356F21AD99517003FC87E /* flash_posTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = flash_posTests.m; sourceTree = "<group>"; };
+		027740CFD075C12190E8B561 /* PaymentFlightWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PaymentFlightWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		07209DA48D1995A98282851C /* Pods-flash_pos-flash_posTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-flash_pos-flash_posTests.release.xcconfig"; path = "Target Support Files/Pods-flash_pos-flash_posTests/Pods-flash_pos-flash_posTests.release.xcconfig"; sourceTree = "<group>"; };
+		0A57DFD1CCA17F9FC44E785A /* flight13.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight13.png; path = Art/flight13.png; sourceTree = "<group>"; };
+		0A5B0BC050994E7D1E588026 /* flight07.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight07.png; path = Art/flight07.png; sourceTree = "<group>"; };
+		0D08C4D734662698FA2514D2 /* flight01.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight01.png; path = Art/flight01.png; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* Flash POS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Flash POS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = flash_pos/AppDelegate.h; sourceTree = "<group>"; };
 		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = flash_pos/AppDelegate.mm; sourceTree = "<group>"; };
@@ -48,23 +106,53 @@
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = flash_pos/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = flash_pos/main.m; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = flash_pos/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		159F8C04FBEE6A97BEBC06E3 /* PaymentFlight.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = flash_pos/PaymentFlight.m; sourceTree = "<group>"; };
+		1C969AF768DD51F31585AFAB /* flower1.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flower1.png; path = Art/flower1.png; sourceTree = "<group>"; };
+		1FDA226ED79EBF51B6BC23E2 /* flight15.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight15.png; path = Art/flight15.png; sourceTree = "<group>"; };
 		25792A3065B0419085318EE1 /* Outfit-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Outfit-ExtraBold.ttf"; path = "../src/assets/fonts/Outfit-ExtraBold.ttf"; sourceTree = "<group>"; };
+		2B0999AAC9AAD595A5AD4ACC /* flight04.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight04.png; path = Art/flight04.png; sourceTree = "<group>"; };
 		2F35321C8C4B443D9F32B9C5 /* Outfit-ExtraLight.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Outfit-ExtraLight.ttf"; path = "../src/assets/fonts/Outfit-ExtraLight.ttf"; sourceTree = "<group>"; };
 		340800F56640486BA2A5C92F /* Outfit-Thin.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Outfit-Thin.ttf"; path = "../src/assets/fonts/Outfit-Thin.ttf"; sourceTree = "<group>"; };
+		34E53EDA644A455D6988645A /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		3601E60E9426FEAA60C1B569 /* libPods-flash_pos.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-flash_pos.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3A3648E725B8467D99F8728A /* Outfit-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Outfit-Medium.ttf"; path = "../src/assets/fonts/Outfit-Medium.ttf"; sourceTree = "<group>"; };
+		3B0624967EA2872EF779FCF6 /* flight03.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight03.png; path = Art/flight03.png; sourceTree = "<group>"; };
+		3DEB894ED2CD63333AFEC44F /* flight08.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight08.png; path = Art/flight08.png; sourceTree = "<group>"; };
+		40E26D443F283D8C29B7E3A5 /* PaymentFlight.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = flash_pos/PaymentFlight.swift; sourceTree = "<group>"; };
+		537F79A4F4854BCD9D8E6E38 /* flightWing.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flightWing.png; path = Art/flightWing.png; sourceTree = "<group>"; };
+		5499BF7A75BDADE324603C0F /* flower3.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flower3.png; path = Art/flower3.png; sourceTree = "<group>"; };
 		5B56A5FF3F7F4ABC2742F1F1 /* Pods-flash_pos.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-flash_pos.debug.xcconfig"; path = "Target Support Files/Pods-flash_pos/Pods-flash_pos.debug.xcconfig"; sourceTree = "<group>"; };
 		5E131B004DCD4ABBAD999730 /* Outfit-Black.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Outfit-Black.ttf"; path = "../src/assets/fonts/Outfit-Black.ttf"; sourceTree = "<group>"; };
+		60ADBEF3530C07F47EF590E6 /* flight11.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight11.png; path = Art/flight11.png; sourceTree = "<group>"; };
 		62C4310BA84D433FA429B080 /* Outfit-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Outfit-Regular.ttf"; path = "../src/assets/fonts/Outfit-Regular.ttf"; sourceTree = "<group>"; };
+		68C86A7B1E38D14B5C794793 /* PaymentFlightAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PaymentFlightAttributes.swift; sourceTree = "<group>"; };
+		6CB710BD63C755043CCC7D5B /* flight10.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight10.png; path = Art/flight10.png; sourceTree = "<group>"; };
 		6FDA5C87F006E0E1FDB3696C /* libPods-flash_pos-flash_posTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-flash_pos-flash_posTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		76BC10CE9AC547E49D8F7716 /* flightTorso.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flightTorso.png; path = Art/flightTorso.png; sourceTree = "<group>"; };
 		7FD2E5EEA0F190D77B48BCAF /* Pods-flash_pos-flash_posTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-flash_pos-flash_posTests.debug.xcconfig"; path = "Target Support Files/Pods-flash_pos-flash_posTests/Pods-flash_pos-flash_posTests.debug.xcconfig"; sourceTree = "<group>"; };
+		7FE76E95377C49AD292C3F4C /* PaymentFlightWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PaymentFlightWidget.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = flash_pos/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		861977E42E604F47000BDE77 /* flash_pos.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = flash_pos.entitlements; path = flash_pos/flash_pos.entitlements; sourceTree = "<group>"; };
+		871ED50B5AD5454AB4519C80 /* flightFarWing.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flightFarWing.png; path = Art/flightFarWing.png; sourceTree = "<group>"; };
 		8D351981993B409B6689F9D2 /* Pods-flash_pos.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-flash_pos.release.xcconfig"; path = "Target Support Files/Pods-flash_pos/Pods-flash_pos.release.xcconfig"; sourceTree = "<group>"; };
+		94EB5A8D25058352DD052F32 /* flight05.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight05.png; path = Art/flight05.png; sourceTree = "<group>"; };
+		9A6B1E8BFCB50D70B6C187B5 /* flight06.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight06.png; path = Art/flight06.png; sourceTree = "<group>"; };
+		A43591F1F6EB2CE3197A7363 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A7510A010000000000000001 /* NoteDictation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NoteDictation.swift; path = flash_pos/NoteDictation.swift; sourceTree = "<group>"; };
+		A7510A010000000000000002 /* NoteDictation.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = NoteDictation.m; path = flash_pos/NoteDictation.m; sourceTree = "<group>"; };
+		A7510A010000000000000003 /* FlashPOS-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "FlashPOS-Bridging-Header.h"; path = "flash_pos/FlashPOS-Bridging-Header.h"; sourceTree = "<group>"; };
+		A8F962EFA04ADCE998732AEA /* flight09.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight09.png; path = Art/flight09.png; sourceTree = "<group>"; };
+		AD992163A68F8F15D5195EB1 /* flight00.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight00.png; path = Art/flight00.png; sourceTree = "<group>"; };
 		B0B417E335DD42378EAD844D /* Outfit-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Outfit-SemiBold.ttf"; path = "../src/assets/fonts/Outfit-SemiBold.ttf"; sourceTree = "<group>"; };
 		B374DCA2F2E6400CB0945477 /* Outfit-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Outfit-Bold.ttf"; path = "../src/assets/fonts/Outfit-Bold.ttf"; sourceTree = "<group>"; };
+		BCE706EED4AC7555B8377616 /* flight14.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight14.png; path = Art/flight14.png; sourceTree = "<group>"; };
+		BE77FD6A007093E04C00662B /* flower2.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flower2.png; path = Art/flower2.png; sourceTree = "<group>"; };
+		CA8242180E2148F79E8699EF /* flightBody.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flightBody.png; path = Art/flightBody.png; sourceTree = "<group>"; };
+		D34A34C8826282D7A91F1854 /* flight12.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight12.png; path = Art/flight12.png; sourceTree = "<group>"; };
+		DB47928A28A3D9D7657A1815 /* flight02.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flight02.png; path = Art/flight02.png; sourceTree = "<group>"; };
 		DCE2975286434A65999F1341 /* Outfit-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Outfit-Light.ttf"; path = "../src/assets/fonts/Outfit-Light.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		FB34CD0DFC9D0C40B6651852 /* flower0.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = flower0.png; path = Art/flower0.png; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -81,6 +169,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				5FC3B43F4A316DDED70706BA /* libPods-flash_pos.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7BD42E11175B9C9E6A268607 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A725D85D1EF135E03CA671BF /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -109,12 +205,17 @@
 			children = (
 				861977E42E604F47000BDE77 /* flash_pos.entitlements */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
+				A7510A010000000000000003 /* FlashPOS-Bridging-Header.h */,
+				A7510A010000000000000002 /* NoteDictation.m */,
+				A7510A010000000000000001 /* NoteDictation.swift */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB71A68108700A75B9A /* main.m */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				40E26D443F283D8C29B7E3A5 /* PaymentFlight.swift */,
+				159F8C04FBEE6A97BEBC06E3 /* PaymentFlight.m */,
 			);
 			name = flash_pos;
 			sourceTree = "<group>";
@@ -125,8 +226,44 @@
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
 				3601E60E9426FEAA60C1B569 /* libPods-flash_pos.a */,
 				6FDA5C87F006E0E1FDB3696C /* libPods-flash_pos-flash_posTests.a */,
+				F79A7972368417A4E69F3BF0 /* iOS */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		6D400962066400EBA647910E /* PaymentFlightWidget */ = {
+			isa = PBXGroup;
+			children = (
+				A43591F1F6EB2CE3197A7363 /* Info.plist */,
+				68C86A7B1E38D14B5C794793 /* PaymentFlightAttributes.swift */,
+				7FE76E95377C49AD292C3F4C /* PaymentFlightWidget.swift */,
+				AD992163A68F8F15D5195EB1 /* flight00.png */,
+				537F79A4F4854BCD9D8E6E38 /* flightWing.png */,
+				76BC10CE9AC547E49D8F7716 /* flightTorso.png */,
+				871ED50B5AD5454AB4519C80 /* flightFarWing.png */,
+				CA8242180E2148F79E8699EF /* flightBody.png */,
+				0D08C4D734662698FA2514D2 /* flight01.png */,
+				DB47928A28A3D9D7657A1815 /* flight02.png */,
+				3B0624967EA2872EF779FCF6 /* flight03.png */,
+				2B0999AAC9AAD595A5AD4ACC /* flight04.png */,
+				94EB5A8D25058352DD052F32 /* flight05.png */,
+				9A6B1E8BFCB50D70B6C187B5 /* flight06.png */,
+				0A5B0BC050994E7D1E588026 /* flight07.png */,
+				3DEB894ED2CD63333AFEC44F /* flight08.png */,
+				A8F962EFA04ADCE998732AEA /* flight09.png */,
+				6CB710BD63C755043CCC7D5B /* flight10.png */,
+				60ADBEF3530C07F47EF590E6 /* flight11.png */,
+				D34A34C8826282D7A91F1854 /* flight12.png */,
+				0A57DFD1CCA17F9FC44E785A /* flight13.png */,
+				BCE706EED4AC7555B8377616 /* flight14.png */,
+				1FDA226ED79EBF51B6BC23E2 /* flight15.png */,
+				FB34CD0DFC9D0C40B6651852 /* flower0.png */,
+				1C969AF768DD51F31585AFAB /* flower1.png */,
+				BE77FD6A007093E04C00662B /* flower2.png */,
+				5499BF7A75BDADE324603C0F /* flower3.png */,
+			);
+			name = PaymentFlightWidget;
+			path = PaymentFlightWidget;
 			sourceTree = "<group>";
 		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
@@ -146,6 +283,7 @@
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
 				8CB7912AF3544A3D8E0B5789 /* Resources */,
+				6D400962066400EBA647910E /* PaymentFlightWidget */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -157,6 +295,7 @@
 			children = (
 				13B07F961A680F5B00A75B9A /* Flash POS.app */,
 				00E356EE1AD99517003FC87E /* flash_posTests.xctest */,
+				027740CFD075C12190E8B561 /* PaymentFlightWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -186,6 +325,14 @@
 				07209DA48D1995A98282851C /* Pods-flash_pos-flash_posTests.release.xcconfig */,
 			);
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		F79A7972368417A4E69F3BF0 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				34E53EDA644A455D6988645A /* Foundation.framework */,
+			);
+			name = iOS;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -219,6 +366,7 @@
 				5ABF620931883E034039F561 /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
+				E41E2F91F6353A195F0838E7 /* Embed Payment Activity */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				FFAFA2F692F0626BD787C8DC /* [CP] Embed Pods Frameworks */,
@@ -228,11 +376,29 @@
 			buildRules = (
 			);
 			dependencies = (
+				87AED2817F0E5437BA567B27 /* PBXTargetDependency */,
 			);
 			name = flash_pos;
 			productName = flash_pos;
 			productReference = 13B07F961A680F5B00A75B9A /* Flash POS.app */;
 			productType = "com.apple.product-type.application";
+		};
+		883B51946E2FFC682CC06B9C /* PaymentFlightWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 91520C94D09EB91CD190DE09 /* Build configuration list for PBXNativeTarget "PaymentFlightWidget" */;
+			buildPhases = (
+				E709F5CFE3BDF94AAC603F49 /* Sources */,
+				7BD42E11175B9C9E6A268607 /* Frameworks */,
+				420A4BD466D561721438A78E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PaymentFlightWidget;
+			productName = PaymentFlightWidget;
+			productReference = 027740CFD075C12190E8B561 /* PaymentFlightWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -266,6 +432,7 @@
 			targets = (
 				13B07F861A680F5B00A75B9A /* flash_pos */,
 				00E356ED1AD99517003FC87E /* flash_posTests */,
+				883B51946E2FFC682CC06B9C /* PaymentFlightWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -294,6 +461,37 @@
 				901572041AD74275979BC0E1 /* Outfit-Regular.ttf in Resources */,
 				E06606FE639A4B01B5EEE700 /* Outfit-SemiBold.ttf in Resources */,
 				7C0B402982C7496686D94035 /* Outfit-Thin.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		420A4BD466D561721438A78E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C9DB4559D1801B8EB122395F /* flight00.png in Resources */,
+				D5143DE845D54962986ED346 /* flightWing.png in Resources */,
+				32C74864D5A544E0BBADD90A /* flightTorso.png in Resources */,
+				2776DB933D904AA3A836221C /* flightFarWing.png in Resources */,
+				9D5E4B9BCE294BAC869D1122 /* flightBody.png in Resources */,
+				F9055C353C09B62335533E39 /* flight01.png in Resources */,
+				99AC6FC9584D565A60F9E4D3 /* flight02.png in Resources */,
+				F6F63DD0EC23EBDB23F556CF /* flight03.png in Resources */,
+				B1078A9F475E47BC2720A482 /* flight04.png in Resources */,
+				5DF098AB511AA99BC5E1F2DF /* flight05.png in Resources */,
+				45683EA66F0D6C4CDB2E0E5D /* flight06.png in Resources */,
+				7D326327D46F0F5587C81D15 /* flight07.png in Resources */,
+				16388980BFDF4ED3D41BF9FD /* flight08.png in Resources */,
+				C2420205DC9228B2D57E974E /* flight09.png in Resources */,
+				422D830D1045B67DF982FB3B /* flight10.png in Resources */,
+				E2A5B23F49753D134810CBF5 /* flight11.png in Resources */,
+				F5006C24C0ECAF30CB27F997 /* flight12.png in Resources */,
+				9CA2BA7E4CE2884FEEE4C189 /* flight13.png in Resources */,
+				659AEABA2FA6B99FAFB54D8E /* flight14.png in Resources */,
+				C27FCA2E1399212A2F2BE44C /* flight15.png in Resources */,
+				5C4C944451B4DECC22B359A4 /* flower0.png in Resources */,
+				E02ED45253BD72A4ED7E2015 /* flower1.png in Resources */,
+				5265B00A8967CD261EDEB3EE /* flower2.png in Resources */,
+				847087BB61819EDE5FFDBED2 /* flower3.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -461,7 +659,21 @@
 			buildActionMask = 2147483647;
 			files = (
 				13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */,
+				B7510A010000000000000002 /* NoteDictation.m in Sources */,
+				B7510A010000000000000001 /* NoteDictation.swift in Sources */,
 				13B07FC11A68108700A75B9A /* main.m in Sources */,
+				6E3B4B2988B4E8423E0F735B /* PaymentFlightAttributes.swift in Sources */,
+				74A09D066A40307B61238BD4 /* PaymentFlight.swift in Sources */,
+				3ADF8B006BD0B26B917AABCF /* PaymentFlight.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E709F5CFE3BDF94AAC603F49 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D8C273170EB7F8E2921104EB /* PaymentFlightAttributes.swift in Sources */,
+				78313B7127DEE065F0F43BB0 /* PaymentFlightWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -472,6 +684,12 @@
 			isa = PBXTargetDependency;
 			target = 13B07F861A680F5B00A75B9A /* flash_pos */;
 			targetProxy = 00E356F41AD99517003FC87E /* PBXContainerItemProxy */;
+		};
+		87AED2817F0E5437BA567B27 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = PaymentFlightWidget;
+			target = 883B51946E2FFC682CC06B9C /* PaymentFlightWidget */;
+			targetProxy = AD8E63F47221CCBBE22FD895 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -536,9 +754,11 @@
 				CODE_SIGN_ENTITLEMENTS = flash_pos/flash_pos.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 24;
 				DEVELOPMENT_TEAM = H7UAM79QQP;
 				ENABLE_BITCODE = NO;
+				FLASH_POS_BUNDLE_ID = com.flash.pos;
+				FLASH_POS_DISPLAY_NAME = "$(PRODUCT_NAME)";
 				INFOPLIST_FILE = flash_pos/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Flash POS";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
@@ -547,15 +767,16 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.4.0;
+				MARKETING_VERSION = 2.7.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.flash.pos;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(FLASH_POS_BUNDLE_ID)";
 				PRODUCT_NAME = "Flash POS";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_OBJC_BRIDGING_HEADER = "flash_pos/FlashPOS-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -569,8 +790,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = flash_pos/flash_pos.entitlements;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 24;
 				DEVELOPMENT_TEAM = H7UAM79QQP;
+				FLASH_POS_BUNDLE_ID = com.flash.pos;
+				FLASH_POS_DISPLAY_NAME = "$(PRODUCT_NAME)";
 				INFOPLIST_FILE = flash_pos/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Flash POS";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
@@ -579,17 +802,45 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.4.0;
+				MARKETING_VERSION = 2.7.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.flash.pos;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(FLASH_POS_BUNDLE_ID)";
 				PRODUCT_NAME = "Flash POS";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_OBJC_BRIDGING_HEADER = "flash_pos/FlashPOS-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		5AB7313C62CFD86388021932 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CURRENT_PROJECT_VERSION = 24;
+				DEVELOPMENT_TEAM = H7UAM79QQP;
+				FLASH_POS_BUNDLE_ID = com.flash.pos;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PaymentFlightWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.7.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(FLASH_POS_BUNDLE_ID).paymentflight";
+				PRODUCT_NAME = PaymentFlightWidget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
@@ -745,6 +996,32 @@
 			};
 			name = Release;
 		};
+		8C9C9650ECF07BA08FE873C2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CURRENT_PROJECT_VERSION = 24;
+				DEVELOPMENT_TEAM = H7UAM79QQP;
+				FLASH_POS_BUNDLE_ID = com.flash.pos;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PaymentFlightWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.7.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(FLASH_POS_BUNDLE_ID).paymentflight";
+				PRODUCT_NAME = PaymentFlightWidget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -771,6 +1048,15 @@
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,
 				83CBBA211A601CBA00E9B192 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		91520C94D09EB91CD190DE09 /* Build configuration list for PBXNativeTarget "PaymentFlightWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5AB7313C62CFD86388021932 /* Release */,
+				8C9C9650ECF07BA08FE873C2 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -127,7 +127,7 @@ const CashuCardCharge = ({navigation, route}: Props) => {
     memo,
   } = useAppSelector(state => state.amount);
   const satAmount = Number(satAmountRaw ?? 0);
-  const {username} = useAppSelector(state => state.user);
+  const {username, walletId} = useAppSelector(state => state.user);
   const dispatch = useAppDispatch();
 
   // The router may have read the card already: the first frame is then the
@@ -238,10 +238,13 @@ const CashuCardCharge = ({navigation, route}: Props) => {
    * payment: history entry and a cleared invoice (the QR screen must not
    * resurrect a paid bill).
    */
+  const recordedId = useRef<string>();
   const recordPaid = useCallback(() => {
+    const id = `cashu_${Date.now()}`;
+    recordedId.current = id;
     dispatch(
       addTransaction({
-        id: `cashu_${Date.now()}`,
+        id,
         timestamp: new Date().toISOString(),
         transactionType: 'ecash',
         paymentMethod: 'card',
@@ -251,7 +254,7 @@ const CashuCardCharge = ({navigation, route}: Props) => {
           currency,
           isPrimaryAmountSats: isPrimaryAmountSats || false,
         },
-        merchant: {username: username || 'Unknown'},
+        merchant: {walletId, username: username || 'Unknown'},
         invoice: {paymentHash: '', paymentRequest: '', paymentSecret: ''},
         memo,
         status: 'completed',
@@ -265,6 +268,7 @@ const CashuCardCharge = ({navigation, route}: Props) => {
     currency,
     isPrimaryAmountSats,
     username,
+    walletId,
     memo,
   ]);
 
@@ -332,6 +336,7 @@ const CashuCardCharge = ({navigation, route}: Props) => {
       leavingRef.current = true;
       handOffToSuccess(navigation, {
         title: `Charged ${formatSatAmount(satAmount)} — paid by eCash card`,
+        transactionId: recordedId.current,
       });
       setTimeout(startSettlement, SETTLE_AFTER_HANDOFF_MS);
     },

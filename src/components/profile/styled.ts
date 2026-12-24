@@ -1,19 +1,21 @@
 import styled from 'styled-components/native';
 
 export const Wrapper = styled.View`
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 `;
 
 export const Label = styled.Text`
-  font-size: 16px;
+  margin-bottom: 5px;
+  font-size: 17px;
   font-family: 'Outfit-Bold';
-  color: #000000;
+  color: #112d20;
 `;
 
 export const Container = styled.TouchableOpacity`
   flex-direction: row;
-  background-color: #f2f2f4;
-  border-radius: 12px;
+  background-color: #ffffff;
+  border-radius: 15px;
+  border: 1px solid #d6dfd0;
   overflow: hidden;
   align-items: center;
   justify-content: space-between;
@@ -31,7 +33,7 @@ export const Column = styled.View`
 export const Key = styled.Text`
   font-size: 16px;
   font-family: 'Outfit-Medium';
-  color: #000000;
+  color: #112d20;
   flex-wrap: wrap;
   margin-bottom: 2px;
 `;
@@ -39,7 +41,7 @@ export const Key = styled.Text`
 export const Value = styled.Text`
   font-size: 14px;
   font-family: 'Outfit-Regular';
-  color: #5a5a5a;
+  color: #456251;
   flex-wrap: wrap;
   line-height: 18px;
 `;

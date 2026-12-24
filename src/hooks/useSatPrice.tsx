@@ -81,7 +81,7 @@ const useSatPrice = () => {
         const next = btc.base / 10 ** btc.offset;
         const usable = Number.isFinite(next) && next > 0 ? next : 0;
         setPrice(usable);
-        return usable;
+        return usable / 100;
       }
     } catch {
       // fall through: 0

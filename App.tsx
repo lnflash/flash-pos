@@ -27,6 +27,7 @@ import {ActivityIndicatorProvider} from './src/contexts/ActivityIndicator';
 import {FlashcardProvider} from './src/contexts/Flashcard';
 
 // cashu auto-settle
+import OnChainWatcher from './src/components/OnChainWatcher';
 import CashuAutoSettle from './src/components/cashu/CashuAutoSettle';
 // the card charge's edge-to-edge green (status and gesture bar insets)
 import EdgeTint from './src/components/EdgeTint';
@@ -90,6 +91,7 @@ function App(): React.JSX.Element {
             <ActivityIndicatorProvider>
               <FlashcardProvider>
                 <CashuAutoSettle />
+                <OnChainWatcher />
                 <Layout />
               </FlashcardProvider>
               <Toast config={toastConfig} />

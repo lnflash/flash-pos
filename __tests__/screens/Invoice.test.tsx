@@ -306,7 +306,7 @@ describe('Invoice screen payment confirmation', () => {
     });
 
     await waitFor(() =>
-      expect(navigation.replace).toHaveBeenCalledWith('Success'),
+      expect(navigation.replace).toHaveBeenCalledWith('Success', {destination: 'flash', transactionId: expect.any(String)}),
     );
 
     expect(store.getState().transactionHistory.transactions).toHaveLength(1);
@@ -439,7 +439,7 @@ describe('Invoice screen Flashcard withdraw callback', () => {
     await flush();
 
     expect(confirmStatus).toHaveBeenCalledTimes(2);
-    expect(navigation.replace).toHaveBeenCalledWith('Success');
+    expect(navigation.replace).toHaveBeenCalledWith('Success', {destination: 'flash', transactionId: expect.any(String)});
     expect(store.getState().transactionHistory.transactions).toHaveLength(1);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -657,7 +657,7 @@ describe('Invoice screen Flashcard withdraw callback', () => {
           cardLnurl: 'lnurl1cardreward',
         }),
       );
-      expect(navigation.replace).toHaveBeenCalledWith('Success');
+      expect(navigation.replace).toHaveBeenCalledWith('Success', {destination: 'flash', transactionId: expect.any(String)});
       expect(fetchMock).toHaveBeenCalledTimes(1);
       // Reset once at OK; the context was already empty when the sale closed.
       expect(mockResetFlashcard).toHaveBeenCalledTimes(1);
@@ -721,7 +721,7 @@ describe('Invoice screen Flashcard withdraw callback', () => {
           cardLnurl: 'lnurl1cardreward',
         }),
       );
-      expect(navigation.replace).toHaveBeenCalledWith('Success');
+      expect(navigation.replace).toHaveBeenCalledWith('Success', {destination: 'flash', transactionId: expect.any(String)});
       expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 

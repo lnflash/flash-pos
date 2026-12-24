@@ -66,3 +66,9 @@ jest.mock('react-native-nfc-manager', () => ({
   // is safe to load in the jest environment.
   NfcError: jest.requireActual('react-native-nfc-manager/src/NfcError'),
 }));
+
+// Device photo selection needs a handset.
+jest.mock('react-native-image-picker', () => ({launchImageLibrary: jest.fn()}));
+
+// Both mobile platforms use the system print sheet on phones without a built-in printer.
+jest.mock('react-native-print', () => ({print: jest.fn().mockResolvedValue(undefined)}));

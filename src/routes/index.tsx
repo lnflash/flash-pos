@@ -29,7 +29,8 @@ import {
 import {useAppSelector} from '../store/hooks';
 
 // store
-import {selectEventConfig} from '../store/slices/rewardSlice';
+import {Storefront} from '../components/canopy/Storefront';
+import {OnChainCheckout, OnChainHistory} from '../screens/OnChainCheckout';
 import {isRewardsEnabled} from '../utils/featureFlags';
 
 // navigation
@@ -37,17 +38,11 @@ import {navigationRef} from '../navigation/navigationRef';
 
 const Stack = createStackNavigator<RootStackType>();
 
+const storefrontTitle = () => <Storefront compact />;
+
 const Root = () => {
   const {username} = useAppSelector(state => state.user);
-  const eventConfig = useAppSelector(selectEventConfig);
   const rewardsFeatureEnabled = isRewardsEnabled();
-
-  // Determine header title based on event mode
-  const isEventActive = eventConfig.eventModeEnabled && eventConfig.eventActive;
-  const headerTitle =
-    isEventActive && eventConfig.eventDisplayName
-      ? eventConfig.eventDisplayName
-      : `Pay to ${username}`;
 
   const initialRouteName = username ? 'Home' : 'Auth';
 
@@ -57,7 +52,7 @@ const Root = () => {
       detachInactiveScreens={false}
       screenOptions={{
         headerShadowVisible: false,
-        headerTitle: headerTitle,
+        headerTitle: storefrontTitle,
         headerTitleStyle: {fontFamily: 'Outfit-Bold'},
         headerTitleAlign: 'center',
         headerBackTitle: 'Back',
@@ -75,6 +70,8 @@ const Root = () => {
         options={{headerShown: false}}
       />
       <Stack.Screen name="Invoice" component={Invoice} />
+      <Stack.Screen name="OnChainCheckout" component={OnChainCheckout} options={{headerTitle: 'Bitcoin on-chain'}} />
+      <Stack.Screen name="OnChainHistory" component={OnChainHistory} options={{headerTitle: 'On-chain sales'}} />
       {rewardsFeatureEnabled && (
         <Stack.Screen
           name="Rewards"

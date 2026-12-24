@@ -62,7 +62,7 @@ const Rewards: React.FC<Props> = ({navigation, route}) => {
   const {satsToCurrency} = useRealtimePrice();
   const rewardConfig = useAppSelector(selectRewardConfig);
   const merchantRewardId = useAppSelector(selectMerchantRewardId);
-  const {username} = useAppSelector(state => state.user);
+  const {username, walletId} = useAppSelector(state => state.user);
   const {currency} = useAppSelector(state => state.amount);
   const {loading, balanceInSats, lnurl, resetFlashcard, handleTag} =
     useFlashcard();
@@ -251,7 +251,7 @@ const Rewards: React.FC<Props> = ({navigation, route}) => {
               isPrimaryAmountSats: false,
             },
             merchant: {
-              username: username || 'Unknown',
+              walletId, username: username || 'Unknown',
             },
             paymentMethod: paymentMethod || 'external',
             reward: rewardData,
@@ -269,7 +269,7 @@ const Rewards: React.FC<Props> = ({navigation, route}) => {
               isPrimaryAmountSats: false,
             },
             merchant: {
-              username: username || 'Unknown',
+              walletId, username: username || 'Unknown',
             },
             paymentMethod: 'lightning', // NFC card rewards use lightning
             reward: rewardData,
@@ -340,7 +340,7 @@ const Rewards: React.FC<Props> = ({navigation, route}) => {
     isExternalPayment,
     paymentMethod,
     dispatch,
-    username,
+    username, walletId,
     currency,
     effectiveMerchantRewardId,
     eventActive,

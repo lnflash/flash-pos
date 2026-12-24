@@ -28,7 +28,7 @@ export interface HandoffNavigation {
 
 export function handOffToSuccess(
   navigation: HandoffNavigation,
-  params: {title: string; amountText?: string; preview?: boolean},
+  params: {title: string; transactionId?: string; amountText?: string; preview?: boolean},
 ): void {
   const routes = navigation.getState?.()?.routes ?? [];
   const home = routes.find(r => r.name === 'Home') ?? {name: 'Home'};

@@ -250,7 +250,7 @@ export default Profile;
 
 const ScrollWrapper = styled.ScrollView`
   flex-grow: 1;
-  background-color: #ffffff;
+  background-color: #fbfcf5;
   padding-top: 20px;
   padding-horizontal: 16px;
 `;

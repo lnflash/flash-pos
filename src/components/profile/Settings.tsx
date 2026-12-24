@@ -30,7 +30,7 @@ const Settings: React.FC<Props> = ({
 }) => {
   return (
     <Wrapper>
-      <Label>Settings</Label>
+      <Label>Merchant preferences</Label>
       <Container activeOpacity={0.5} onPress={onViewRewardSettings}>
         <Icon name={'diamond-outline'} type="ionicon" />
         <Column>

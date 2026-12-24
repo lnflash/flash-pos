@@ -5,6 +5,7 @@ import {configureStore} from '@reduxjs/toolkit';
 import Profile from '../../src/screens/Profile';
 import rootReducer from '../../src/store/reducers';
 
+
 const mockNavigate = jest.fn();
 const mockReplace = jest.fn();
 const mockIsRewardsEnabled = jest.fn();

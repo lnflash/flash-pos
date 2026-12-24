@@ -1,5 +1,6 @@
+import {selectAllTransactions} from '../store/slices/transactionHistorySlice';
 import React, {useContext, useEffect, useMemo, useRef} from 'react';
-import {Animated, Dimensions, Platform, StatusBar} from 'react-native';
+import {Animated, Dimensions, ScrollView, StatusBar, Text} from 'react-native';
 import {useReduceMotion} from '../utils/reduceMotion';
 import styled from 'styled-components/native';
 import {StackScreenProps} from '@react-navigation/stack';
@@ -12,7 +13,9 @@ import {kf, play} from '../components/cashu/charge/motion';
 
 // hooks
 import {useAppDispatch, useAppSelector} from '../store/hooks';
-import {usePrint} from '../hooks';
+import {Counterfoil} from '../components/canopy/Counterfoil';
+import {canopy} from '../components/canopy/Canopy';
+import {transactionReceipt} from '../utils/counterfoil';
 import {useFlashcard} from '../hooks';
 
 // store
@@ -20,7 +23,6 @@ import {resetAmount} from '../store/slices/amountSlice';
 import {resetInvoice} from '../store/slices/invoiceSlice';
 
 // utils
-import {formatSatAmount} from '../utils/satCurrency';
 import {SUCCESS_BADGE_SIZE, successBadgeCenter} from '../utils/successBadge';
 import {hideEdgeTint, holdEdgeTint} from '../utils/edgeTint';
 import {logSuccessFirstFrame} from '../utils/chargeHandoff';
@@ -38,6 +40,7 @@ const ENTRANCE_MS = 360;
 interface SuccessViewProps {
   title: string;
   amountText: string;
+  destination?: 'flash';
   handoff: boolean;
   printed: boolean;
   onPrint: () => void;
@@ -51,6 +54,7 @@ interface SuccessViewProps {
 const SuccessView = ({
   title,
   amountText,
+  destination,
   handoff,
   printed,
   onPrint,
@@ -131,6 +135,7 @@ const SuccessView = ({
         </Animated.View>
         <Animated.View style={entrance.amount}>
           <PrimaryAmount>{amountText}</PrimaryAmount>
+          {destination === 'flash' && <Destination>Paid to your Flash account</Destination>}
         </Animated.View>
       </Hero>
       <Spacer />
@@ -159,33 +164,9 @@ const SuccessView = ({
 
 /** The live screen: the recorded transaction, printing, NFC off while up. */
 const LiveSuccess: React.FC<Props> = ({navigation, route}) => {
-  const {print, printSilently, printReceipt, printReceiptHTML} = usePrint();
   const {setNfcEnabled} = useFlashcard();
-  const handoff = !!route.params?.handoff;
-
   const dispatch = useAppDispatch();
-  const amountState = useAppSelector(state => state.amount);
-  const {lastTransaction} = useAppSelector(state => state.transactionHistory);
-  // Show the amount of the transaction that was just recorded, not the live
-  // keypad state — whether this screen rendered before or after the keypad's
-  // focus effect reset the amount slice was a race (field-found 2026-09-30:
-  // "J$0" on a J$1 charge). The record is stable; the slice is only a
-  // fallback for a Success without one.
-  const {displayAmount, satAmount, currency, isPrimaryAmountSats} =
-    lastTransaction?.amount ?? amountState;
-  // Sats are unit-last and pluralised ("13 sats"); the fiat layout would have
-  // printed the SAT symbol first ("sat 13" — field-found 2026-09-30).
-  const amountText =
-    route.params?.amountText ??
-    (isPrimaryAmountSats
-      ? formatSatAmount(satAmount)
-      : currency.id === 'SAT'
-      ? formatSatAmount(displayAmount)
-      : `${currency.symbol} ${displayAmount || 0}`);
-
-  // Track whether receipt has been printed
-  const [hasBeenPrinted, setHasBeenPrinted] = React.useState(false);
-
+  const row = useAppSelector(state => selectAllTransactions(state).find(t => t.id === route.params?.transactionId));
   // Disable NFC on mount and re-enable on unmount
   useEffect(() => {
     setNfcEnabled(false);
@@ -207,47 +188,13 @@ const LiveSuccess: React.FC<Props> = ({navigation, route}) => {
     });
   };
 
-  const onPrintReceipt = () => {
-    if (!hasBeenPrinted) {
-      // First print - use silent printing
-      if (Platform.OS === 'ios') {
-        print();
-      } else {
-        printSilently();
-      }
-      setHasBeenPrinted(true);
-    } else if (lastTransaction) {
-      // Subsequent prints - use reprint functionality
-      const receiptData: ReceiptData = {
-        id: lastTransaction.id,
-        timestamp: lastTransaction.timestamp,
-        satAmount: lastTransaction.amount.satAmount,
-        displayAmount: lastTransaction.amount.displayAmount,
-        currency: lastTransaction.amount.currency,
-        isPrimaryAmountSats: lastTransaction.amount.isPrimaryAmountSats,
-        username: lastTransaction.merchant.username,
-        memo: lastTransaction.memo,
-        paymentHash: lastTransaction.invoice.paymentHash,
-        status: lastTransaction.status,
-      };
-      if (Platform.OS === 'ios') {
-        printReceiptHTML(receiptData);
-      } else {
-        printReceipt(receiptData);
-      }
-    }
-  };
-
-  return (
-    <SuccessView
-      title={route.params?.title || 'The invoice has been paid'}
-      amountText={amountText}
-      handoff={handoff}
-      printed={hasBeenPrinted}
-      onPrint={onPrintReceipt}
-      onDone={onDone}
-    />
-  );
+  return <ScrollView style={{backgroundColor:canopy.page}} contentContainerStyle={{padding:20,gap:18}}>
+    {row ? <Counterfoil receipt={transactionReceipt(row)} /> :
+      <Text style={{fontFamily:'Outfit-SemiBold',fontSize:22,color:canopy.ink}}>
+        {route.params?.title || 'Open history to check the sale record.'}
+      </Text>}
+    <PrimaryButton btnText="Done" onPress={onDone} />
+  </ScrollView>;
 };
 
 const noop = () => {};
@@ -321,3 +268,5 @@ const PrimaryAmount = styled.Text`
 const BtnsWrapper = styled.View`
   align-items: center;
 `;
+
+const Destination = styled.Text`text-align: center; margin-top: 5px; color: #fff; font-family: Outfit-Regular; font-size: 15px;`;

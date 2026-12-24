@@ -16,9 +16,7 @@ export const createLightningTransaction = (params: {
     currency: CurrencyItem;
     isPrimaryAmountSats: boolean;
   };
-  merchant: {
-    username: string;
-  };
+  merchant: TransactionData['merchant'];
   memo?: string;
   reward?: {
     rewardAmount: number;
@@ -59,9 +57,7 @@ export const createRewardsOnlyTransaction = (params: {
     currency: CurrencyItem;
     isPrimaryAmountSats: boolean;
   };
-  merchant: {
-    username: string;
-  };
+  merchant: TransactionData['merchant'];
   paymentMethod: PaymentMethod;
   reward: {
     rewardAmount: number;
@@ -97,9 +93,7 @@ export const createRewardsOnlyTransaction = (params: {
  * @returns Complete TransactionData object for standalone rewards
  */
 export const createStandaloneTransaction = (params: {
-  merchant: {
-    username: string;
-  };
+  merchant: TransactionData['merchant'];
   reward: {
     rewardAmount: number;
     rewardRate: number;
@@ -159,9 +153,7 @@ export const createRefundTransaction = (params: {
     currency: CurrencyItem;
     isPrimaryAmountSats: boolean;
   };
-  merchant: {
-    username: string;
-  };
+  merchant: TransactionData['merchant'];
   refundOf?: string;
   memo?: string;
 }): TransactionData => {
@@ -270,7 +262,9 @@ export const formatTransactionAmount = (
   const {satAmount, displayAmount} = getReceiptAmounts(transaction);
 
   if (isPrimaryAmountSats) {
-    return `${satAmount} points`;
+    return satAmount < 0
+      ? '-' + formatSatAmount(Math.abs(satAmount))
+      : formatSatAmount(satAmount);
   }
 
   if (currency.id === 'SAT') {

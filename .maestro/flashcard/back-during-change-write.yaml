@@ -38,7 +38,9 @@ tags:
     text: 'Putting 5 sats on the card'
 # The charge ends where the merchant can see it.
 - extendedWaitUntil:
-    visible: 'Charged 3 sats — paid by eCash card'
+    visible:
+      id: 'receipt-total'
+      text: '3 sats'
     timeout: 60000
 - runScript:
     file: scripts/assert-state.js

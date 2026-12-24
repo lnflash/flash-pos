@@ -1,19 +1,27 @@
 import React from 'react';
-import Toast, {
-  SuccessToast,
-  ErrorToast,
-  BaseToastProps,
-} from 'react-native-toast-message';
+import Toast, {BaseToast, BaseToastProps} from 'react-native-toast-message';
+import {StyleSheet} from 'react-native';
 
-const toastStyle = {fontSize: 14};
+const styles = StyleSheet.create({
+  banner: {height: 'auto', minHeight: 60, width: '90%', paddingVertical: 12},
+  text: {fontSize: 14},
+});
+
+function banner(borderLeftColor: string) {
+  return (props: BaseToastProps) => (
+    <BaseToast
+      {...props}
+      style={[styles.banner, {borderLeftColor}]}
+      text1NumberOfLines={0}
+      text1Style={styles.text}
+    />
+  );
+}
 
 export const toastConfig = {
-  success: (props: BaseToastProps) => (
-    <SuccessToast {...props} text1NumberOfLines={3} text1Style={toastStyle} />
-  ),
-  error: (props: BaseToastProps) => (
-    <ErrorToast {...props} text1NumberOfLines={3} text1Style={toastStyle} />
-  ),
+  success: banner('#69C779'),
+  error: banner('#FE6301'),
+  info: banner('#87CEFA'),
 };
 
 interface ToastProps {

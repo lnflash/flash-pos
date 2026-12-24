@@ -28,7 +28,10 @@ module.exports = {
         defaultPlatform: 'android',
         platforms: ['android', 'ios', 'native'],
       },
-      testMatch: ['<rootDir>/__tests__/statusBar.test.tsx'],
+      testMatch: [
+        '<rootDir>/__tests__/statusBar.test.tsx',
+        '<rootDir>/__tests__/components/NoteDictation.test.tsx',
+      ],
     },
   ],
 };

@@ -68,7 +68,9 @@ tags:
       D2: ''
 - runFlow: common/enter-pin.yaml
 - extendedWaitUntil:
-    visible: 'Charged 4 sats — paid by eCash card'
+    visible:
+      id: 'receipt-total'
+      text: '4 sats'
     timeout: 60000
 - runScript:
     file: scripts/assert-state.js

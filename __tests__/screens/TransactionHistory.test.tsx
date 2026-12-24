@@ -1,10 +1,13 @@
 import React from 'react';
-import {FlatList} from 'react-native';
-import {render, fireEvent} from '@testing-library/react-native';
+import {Alert, FlatList} from 'react-native';
+import {act, render, fireEvent, waitFor} from '@testing-library/react-native';
 import {Provider} from 'react-redux';
 import {NavigationContainer} from '@react-navigation/native';
 import {configureStore} from '@reduxjs/toolkit';
 import moment from 'moment';
+import Swipeable from 'react-native-gesture-handler/Swipeable';
+import * as saleLedgers from '../../src/hooks/useSaleLedgers';
+import * as chain from '../../src/services/onChainCheckout';
 import TransactionHistory from '../../src/screens/TransactionHistory';
 import transactionHistorySlice from '../../src/store/slices/transactionHistorySlice';
 import userSlice from '../../src/store/slices/userSlice';
@@ -13,14 +16,10 @@ import invoiceSlice from '../../src/store/slices/invoiceSlice';
 
 const TransactionHistoryScreen = TransactionHistory as React.ComponentType;
 
-// Mock the usePrint hook — capture printReceipt calls so tests can assert
-// on the exact ReceiptData the screen hands to the printer
 const mockPrintReceipt = jest.fn();
-jest.mock('../../src/hooks/usePrint', () => ({
+jest.mock('react-native-print', () => ({
   __esModule: true,
-  default: () => ({
-    printReceipt: mockPrintReceipt,
-  }),
+  default: {print: (...args: unknown[]) => mockPrintReceipt(...args)},
 }));
 
 const createTestStore = (initialState = {}) => {
@@ -31,7 +30,7 @@ const createTestStore = (initialState = {}) => {
       amount: amountSlice,
       invoice: invoiceSlice,
     },
-    preloadedState: initialState,
+    preloadedState: {user: {...userSlice(undefined, {type: 'init'}), username: 'testmerchant'}, ...initialState},
   });
 };
 
@@ -102,7 +101,7 @@ describe('TransactionHistory Screen', () => {
       expect(getByText('Completed transactions will appear here')).toBeTruthy();
     });
 
-    it('shows the note exactly once above a non-empty list', () => {
+    it('shows the note exactly once with a non-empty list', () => {
       const initialState = {
         transactionHistory: {
           transactions: [mockTransaction],
@@ -122,7 +121,7 @@ describe('TransactionHistory Screen', () => {
       expect(getByText('$ 10.00')).toBeTruthy();
     });
 
-    it('renders the note as the list header so it scrolls with the rows', () => {
+    it('keeps the note in the scrollable footer so sales remain visible first', () => {
       const initialState = {
         transactionHistory: {
           transactions: [mockTransaction],
@@ -139,10 +138,8 @@ describe('TransactionHistory Screen', () => {
       // The note must live inside the FlatList (ListHeaderComponent), not as
       // fixed chrome stacked under the filter bar that never scrolls away.
       const list = UNSAFE_getByType(FlatList);
-      expect(list.props.ListHeaderComponent).toBeTruthy();
-      expect(list.props.ListHeaderComponent.props.testID).toBe(
-        'history-paycode-note',
-      );
+      expect(list.props.ListFooterComponent).toBeTruthy();
+      expect(list.props.ListHeaderComponent).toBeUndefined();
     });
 
     it('withholds the list header while the list is empty so the note shows once', () => {
@@ -151,7 +148,7 @@ describe('TransactionHistory Screen', () => {
       );
 
       const list = UNSAFE_getByType(FlatList);
-      expect(list.props.ListHeaderComponent).toBeNull();
+      expect(list.props.ListHeaderComponent).toBeUndefined();
       // Only the empty-state copy of the note renders
       expect(getAllByTestId('history-paycode-note')).toHaveLength(1);
     });
@@ -245,10 +242,10 @@ describe('TransactionHistory Screen', () => {
     );
 
     expect(getByText('Transaction History')).toBeTruthy();
-    expect(getByText(/1 transactions/)).toBeTruthy();
-    expect(getByText(/1000 points in sales/)).toBeTruthy();
+    expect(getByText(/1 transaction •/)).toBeTruthy();
+    expect(getByText(/1000 sats in sales/)).toBeTruthy();
     expect(getByText('$ 10.00')).toBeTruthy();
-    expect(getByText('to testmerchant')).toBeTruthy();
+    expect(getByText('testmerchant')).toBeTruthy();
     expect(getAllByText(/Lightning/).length).toBeGreaterThan(0);
   });
 
@@ -280,7 +277,7 @@ describe('TransactionHistory Screen', () => {
     );
 
     // 1000 sale - 400 refund = 600, NOT 1400
-    expect(getByText(/600 points in sales/)).toBeTruthy();
+    expect(getByText(/600 sats in sales/)).toBeTruthy();
     expect(getAllByText(/Refund/).length).toBeGreaterThan(0);
   });
 
@@ -407,7 +404,7 @@ describe('TransactionHistory Screen', () => {
       initialState,
     );
 
-    expect(getByText('1000 points')).toBeTruthy();
+    expect(getByText('1000 sats')).toBeTruthy();
   });
 
   it('should display memo when present', () => {
@@ -427,7 +424,7 @@ describe('TransactionHistory Screen', () => {
     expect(getByText('Test payment')).toBeTruthy();
   });
 
-  it('should handle reprint button press', () => {
+  it('prints a sale from its Counterfoil receipt', async () => {
     const initialState = {
       transactionHistory: {
         transactions: [mockTransaction],
@@ -441,21 +438,16 @@ describe('TransactionHistory Screen', () => {
       initialState,
     );
 
-    const reprintButton = getByText('Reprint');
-    fireEvent.press(reprintButton);
-
-    // A sale reprints with its amounts exactly as stored — unsigned
-    expect(mockPrintReceipt).toHaveBeenCalledTimes(1);
-    expect(mockPrintReceipt).toHaveBeenCalledWith(
-      expect.objectContaining({
-        satAmount: 1000,
-        displayAmount: '10.00',
-        transactionType: 'lightning',
-      }),
-    );
+    fireEvent.press(getByText('$ 10.00'));
+    fireEvent.press(getByText('Print receipt'));
+    await waitFor(() => expect(mockPrintReceipt).toHaveBeenCalledTimes(1));
+    const html = mockPrintReceipt.mock.calls[0][0].html;
+    expect(html).toContain('$ 10.00 USD');
+    expect(html).toContain('1,000 sats');
+    expect(html).not.toContain(mockTransaction.invoice.paymentSecret);
   });
 
-  it('should reprint a refund with signed amounts, never like a sale receipt', () => {
+  it('should reprint a refund with signed amounts, never like a sale receipt', async () => {
     const mockRefund: TransactionData = {
       ...mockTransaction,
       id: 'refund-tx-1',
@@ -483,21 +475,16 @@ describe('TransactionHistory Screen', () => {
       initialState,
     );
 
-    fireEvent.press(getByText('Reprint'));
-
-    // The receipt fiat must carry the sign — '$ 8.00' on paper would be
-    // indistinguishable from a sale receipt
-    expect(mockPrintReceipt).toHaveBeenCalledTimes(1);
-    expect(mockPrintReceipt).toHaveBeenCalledWith(
-      expect.objectContaining({
-        satAmount: -800,
-        displayAmount: '-8.00',
-        transactionType: 'refund',
-      }),
-    );
+    fireEvent.press(getByText('-$ 8.00'));
+    fireEvent.press(getByText('Print receipt'));
+    await waitFor(() => expect(mockPrintReceipt).toHaveBeenCalledTimes(1));
+    const html = mockPrintReceipt.mock.calls[0][0].html;
+    expect(html).toContain('Refund completed');
+    expect(html).toContain('-8.00 USD');
+    expect(html).toContain('-800 sats');
   });
 
-  it('should reprint a positive-stored refund with signed amounts (issue #64)', () => {
+  it('should reprint a positive-stored refund with signed amounts (issue #64)', async () => {
     // Legacy rows persisted before refund-sign normalization can still carry
     // a positive amount — the receipt must sign them anyway
     const legacyRefund: TransactionData = {
@@ -527,16 +514,13 @@ describe('TransactionHistory Screen', () => {
       initialState,
     );
 
-    fireEvent.press(getByText('Reprint'));
-
-    expect(mockPrintReceipt).toHaveBeenCalledTimes(1);
-    expect(mockPrintReceipt).toHaveBeenCalledWith(
-      expect.objectContaining({
-        satAmount: -800,
-        displayAmount: '-8.00',
-        transactionType: 'refund',
-      }),
-    );
+    fireEvent.press(getByText('-$ 8.00'));
+    fireEvent.press(getByText('Print receipt'));
+    await waitFor(() => expect(mockPrintReceipt).toHaveBeenCalledTimes(1));
+    const html = mockPrintReceipt.mock.calls[0][0].html;
+    expect(html).toContain('Refund completed');
+    expect(html).toContain('-8.00 USD');
+    expect(html).toContain('-800 sats');
   });
 
   it('should show clear history button when transactions exist', () => {
@@ -580,4 +564,40 @@ describe('TransactionHistory Screen', () => {
       getByText(moment(mockTransaction.timestamp).format('MMM DD, HH:mm')),
     ).toBeTruthy();
   });
+});
+
+it('offers swipe dismissal only on a never-funded request and rechecks after confirmation', async () => {
+  const wallet = 'testing-wallet';
+  const unpaid: chain.OnChainSale = {wallet, sats: 6500, memo: '', ref: 'unpaid-test', createdAt: 100, requestId: 'test',
+    receipt: {id: 'test-receipt', address: 'test-address', sats: 6500, status: 'AWAITING_PAYMENT',
+      recipientWalletId: wallet, network: 'MAINNET', receivedSats: 0, confirmedSats: 0}};
+  const sales: chain.OnChainSale[] = [unpaid, {...unpaid, ref: 'revised-test', paymentRevision: 1},
+    {...unpaid, ref: 'paid-test', receipt: {...unpaid.receipt!, receivedSats: 6500, confirmedSats: 6500, status: 'CONFIRMED'}},
+    {...unpaid, ref: 'partial-test', receipt: {...unpaid.receipt!, receivedSats: 1, status: 'PENDING'}}];
+  const ledger = jest.spyOn(saleLedgers, 'useSaleLedgers').mockReturnValue({
+    chain: {sales, more: false, failed: false},
+    reading: false, readingChain: false, more: jest.fn(), refresh: jest.fn(),
+  });
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  const dismiss = jest.spyOn(chain, 'dismissUnpaidOnChainSale').mockResolvedValue(unpaid);
+  try {
+    const view = renderWithProviders(<TransactionHistoryScreen />, {
+      user: {...userSlice(undefined, {type: 'init'}), username: 'tester', walletId: wallet},
+    });
+    const swipes = view.UNSAFE_getAllByType(Swipeable);
+    expect(swipes).toHaveLength(1);
+    const gesture = {close: jest.fn()};
+    act(() => swipes[0].props.onSwipeableOpen('right', gesture));
+    expect(gesture.close).toHaveBeenCalled();
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(dismiss).not.toHaveBeenCalled();
+    act(() => alert.mock.calls[0][2]![0].onPress!());
+    expect(dismiss).not.toHaveBeenCalled();
+    act(() => swipes[0].props.onSwipeableOpen('right', gesture));
+    await act(async () => {await alert.mock.calls[1][2]![1].onPress!();});
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    expect(dismiss).toHaveBeenCalledWith(wallet, unpaid.ref);
+  } finally {
+    ledger.mockRestore(); alert.mockRestore(); dismiss.mockRestore();
+  }
 });

@@ -607,7 +607,7 @@ describe('back-during-change-write (ENG-645)', () => {
     const writing = at("text: 'Putting 5 sats on the card'");
     const swipe = at('- swipe:');
     const held = at("id: 'charge-view'");
-    const success = at("visible: 'Charged 3 sats — paid by eCash card'");
+    const success = at("id: 'receipt-total'");
     expect(writing).toBeLessThan(swipe);
     expect(swipe).toBeLessThan(held);
     expect(held).toBeLessThan(success);

@@ -43,6 +43,11 @@ target 'flash_pos' do
 
     installer.pods_project.targets.each do |target|
       # Fix fmt consteval error with Xcode 26.4+ clang
+      if ['RNSVG-RNSVGFilters', 'RNCAsyncStorage-RNCAsyncStorage_resources', 'react-native-image-picker-RNImagePickerPrivacyInfo'].include?(target.name)
+        target.build_configurations.each do |config|
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+        end
+      end
       if target.name == 'fmt'
         target.build_configurations.each do |config|
           config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
